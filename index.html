@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXA | Learn. Grow. Lead.</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#f4f7fb;font-family:Arial,sans-serif;line-height:1.6}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29384d}
+.logo{font-size:25px;font-weight:bold;letter-spacing:3px;color:#7ce0c3}
+button{padding:10px 17px;border:0;border-radius:9px;background:#7ce0c3;color:#102019;font-weight:bold}
+.hero{padding:85px 8%;background:linear-gradient(130deg,#142b3c,#0b1220)}
+.hero small{color:#7ce0c3;letter-spacing:2px}
+h1{font-size:clamp(42px,8vw,75px);line-height:1.1;margin:20px 0}
+.hero p{font-size:20px;color:#b5c2d3}
+section{padding:55px 8%}
+h2{font-size:34px}
+.card{background:#15243a;border:1px solid #30415a;border-radius:16px;padding:25px;margin-top:20px}
+.card h3{font-size:25px;color:#7ce0c3}
+a{color:#7ce0c3}
+footer{padding:30px 8%;border-top:1px solid #29384d;color:#aab7c9}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">NEXA</div>
+<button onclick="changeLanguage()" id="language">العربية</button>
+</header>
+<div class="hero">
+<small id="eyebrow">INDEPENDENT LEARNING PLATFORM</small>
+<h1 id="headline">Learn. Grow. Lead.</h1>
+<p id="description">Your Gateway to a World of Knowledge.</p>
+</div>
+<section>
+<h2 id="coursesTitle">Explore Our Courses</h2>
+<div class="card">
+<h3 id="courseName">English Language</h3>
+<p id="courseDescription">Improve your speaking, listening, reading and writing skills through practical lessons.</p>
+<button onclick="showLessons()" id="lessonButton">Explore Course</button>
+<div id="lessons" hidden>
+<ul>
+<li>English Foundations</li>
+<li>Vocabulary and Grammar</li>
+<li>Speaking and Listening</li>
+<li>Reading and Writing</li>
+</ul>
+</div>
+</div>
+</section>
+<section>
+<h2 id="aboutTitle">About NEXA</h2>
+<p id="aboutText">We believe education creates opportunities. Our mission is to make quality learning accessible to everyone, everywhere.</p>
+</section>
+<footer>
+<strong>NEXA</strong> — Learn. Grow. Lead.
+<p>© 2026 NEXA Learning Platform</p>
+</footer>
+<script>
+let arabic=false;
+function changeLanguage(){
+arabic=!arabic;
+document.documentElement.lang=arabic?'ar':'en';
+document.documentElement.dir=arabic?'rtl':'ltr';
+document.getElementById('language').textContent=arabic?'English':'العربية';
+document.getElementById('eyebrow').textContent=arabic?'منصة تعليمية مستقلة':'INDEPENDENT LEARNING PLATFORM';
+document.getElementById('headline').textContent=arabic?'تعلّم. تطوّر. قُد.':'Learn. Grow. Lead.';
+document.getElementById('description').textContent=arabic?'بوابتك إلى عالم من المعرفة.':'Your Gateway to a World of Knowledge.';
+document.getElementById('coursesTitle').textContent=arabic?'استكشف دوراتنا':'Explore Our Courses';
+document.getElementById('courseName').textContent=arabic?'اللغة الإنجليزية':'English Language';
+document.getElementById('courseDescription').textContent=arabic?'طوّر مهارات التحدث والاستماع والقراءة والكتابة من خلال دروس عملية.':'Improve your speaking, listening, reading and writing skills through practical lessons.';
+document.getElementById('lessonButton').textContent=arabic?'عرض الدروس':'Explore Course';
+document.getElementById('aboutTitle').textContent=arabic?'عن NEXA':'About NEXA';
+document.getElementById('aboutText').textContent=arabic?'نؤمن بأن التعليم يصنع الفرص، ونسعى لجعل التعلم الجيد متاحاً للجميع.':'We believe education creates opportunities. Our mission is to make quality learning accessible to everyone, everywhere.';
+}
+function showLessons(){
+let x=document.getElementById('lessons');
+x.hidden=!x.hidden;
+}
+</script>
+</body>
+</html>
