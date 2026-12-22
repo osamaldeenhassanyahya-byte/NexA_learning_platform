@@ -121,7 +121,26 @@ document.getElementById('courseDescription').textContent=arabic?'طوّر مها
 document.getElementById('lessonButton').textContent=arabic?'عرض الدروس':'Explore Course';
 document.getElementById('aboutTitle').textContent=arabic?'عن NEXA':'About NEXA';
 document.getElementById('aboutText').textContent=arabic?'نؤمن بأن التعليم يصنع الفرص، ونسعى لجعل التعلم الجيد متاحاً للجميع.':'We believe education creates opportunities. Our mission is to make quality learning accessible to everyone, everywhere.';
-}
+let cardTitles=['الذكاء الاصطناعي','التسويق الرقمي','البرمجة','التفكير النقدي'];
+let cardTexts=['افهم أدوات الذكاء الاصطناعي واستخدمها في الدراسة والعمل.','تعلم السوشيال ميديا وصناعة المحتوى والتسويق عبر الإنترنت.','ابدأ البرمجة خطوة بخطوة وابنِ مشاريعك الأولى.','تعلم كيف تفكر وتحلل وتحل المشكلات.'];
+document.querySelectorAll('.card h3').forEach(function(e,i){
+if(i==0)return;
+if(!e.dataset.en)e.dataset.en=e.textContent;
+e.textContent=arabic?cardTitles[i-1]:e.dataset.en;
+});
+document.querySelectorAll('.card p').forEach(function(e,i){
+if(i==0)return;
+if(!e.dataset.en)e.dataset.en=e.textContent;
+e.textContent=arabic?cardTexts[i-1]:e.dataset.en;
+});
+document.querySelectorAll('.card button').forEach(function(e){
+e.textContent=arabic?'عرض الدروس':'View Lessons';
+});
+let lessonAr={'Introduction to AI':'مقدمة في الذكاء الاصطناعي','AI Tools for Study':'أدوات الذكاء الاصطناعي للدراسة','Prompt Writing':'كتابة الأوامر','AI in Daily Work':'الذكاء الاصطناعي في العمل اليومي','Marketing Basics':'أساسيات التسويق','Social Media Marketing':'التسويق عبر السوشيال ميديا','Content Creation':'صناعة المحتوى','Online Advertising':'الإعلان عبر الإنترنت','Programming Basics':'أساسيات البرمجة','Variables and Logic':'المتغيرات والمنطق','Your First Web Page':'أول صفحة ويب ليك','Small Projects':'مشاريع صغيرة','What is Critical Thinking':'ما هو التفكير النقدي','Asking Good Questions':'طرح الأسئلة الجيدة','Analysing Information':'تحليل المعلومات','Solving Problems':'حل المشكلات'};
+document.querySelectorAll('.card li').forEach(function(e){
+if(!e.dataset.en)e.dataset.en=e.textContent;
+e.textContent=arabic?(lessonAr[e.dataset.en]||e.dataset.en):e.dataset.en;
+});}
 function showLessons(){
 let x=document.getElementById('lessons');
 x.hidden=!x.hidden;
