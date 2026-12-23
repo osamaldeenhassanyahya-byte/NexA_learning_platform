@@ -242,6 +242,16 @@ prog,
 ];
 cards.forEach((c,i)=>{c.onclick=actions[i]});
   </script>
+  <script>
+show=function(t,h){
+let m=document.getElementById('modal');
+if(!m){m=document.createElement('div');m.id='modal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(m)}
+m.style.display='flex';
+m.innerHTML='<div style="background:white;color:#111827;border-radius:16px;padding:20px;width:100%;max-width:420px;max-height:85vh;overflow:auto"><button onclick="document.getElementById(\'modal\').style.display=\'none\'" style="float:left;font-size:18px">✕</button><h3>'+t+'</h3>'+h+'</div>';
+m.onclick=e=>{if(e.target==m)m.style.display='none'};
+};
+cards.forEach((c,i)=>{c.onclick=actions[i]});
+  </script>
 <div style="background:#fff;border:2px solid #6d28d9;border-radius:16px;padding:20px;margin-top:24px">
 <p style="color:#16a34a;font-weight:bold">Free Preview - درس مجاني</p>
 <h3 dir="ltr" style="text-align:left">A1 - Lesson 1: Introducing Yourself</h3>
