@@ -1,11 +1,13 @@
 {
   "name": "NEXA - منصة نكسا التعليمية",
   "short_name": "NEXA",
-  "start_url": "Index.html",
+  "start_url": "./Index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#111827",
   "theme_color": "#4F46E5",
   "icons": [
-    { "src": "received_990178387306673.jpeg", "sizes": "512x512", "type": "image/jpeg" }
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "received_990178387306673.jpeg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
   ]
 }
