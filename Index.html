@@ -228,6 +228,20 @@ prog,
 ];
 cards.forEach((c,i)=>{c.style.cursor='pointer';c.onclick=actions[i]});
 </script>
+  <script>
+function go(t){let e=[...document.querySelectorAll('h2,h3')].find(x=>x.textContent.includes(t));if(e)e.scrollIntoView({behavior:'smooth'})}
+actions=[
+()=>{let d=JSON.parse(localStorage.nexa||'[]');show('لوحة التحكم','<p>أهلاً بيك في NEXA 👋</p><p>خلصت '+d.length+' من '+lessons.length+' دروس، نسبتك '+Math.round(d.length/lessons.length*100)+'%</p>')},
+()=>show('دوراتي','<p>📚 الإنجليزية A1<br>🤖 الذكاء الاصطناعي<br>💻 البرمجة<br>📣 التسويق<br>🧠 التفكير النقدي</p><button onclick="go(\'Free Preview\')">ابدأ الدرس المجاني</button>'),
+()=>show('المستويات التعليمية','<p><b>A1</b> مبتدئ: تعريف بالنفس وجمل بسيطة<br><b>A2</b> أساسي: كلام عن يومك<br><b>B1</b> متوسط: محادثة بثقة<br><b>B2</b> متقدم: كلام بطلاقة</p>'),
+()=>show('الدروس المصورة','<p>🎬 درسك المجاني جاهز تحت، اضغط الزر وامش ليهو طوالي.</p><button onclick="go(\'Free Preview\')">شاهد الدرس المجاني</button>'),
+()=>show('المذكرات','<p dir="ltr" style="text-align:left">Hello = مرحباً<br>Thank you = شكراً<br>My name is... = اسمي...<br>I am from Sudan = أنا من السودان<br>Nice to meet you = سعيد بلقائك</p>'),
+()=>show('الاختبارات','<p>1) What is your name?</p><button onclick="alert(\'أحسنت ✅\')">My name is Ali</button> <button onclick="alert(\'حاول تاني ❌\')">I is Ali</button><p>2) I ___ from Sudan</p><button onclick="alert(\'أحسنت ✅\')">am</button> <button onclick="alert(\'حاول تاني ❌\')">is</button><p>3) Thank you معناها؟</p><button onclick="alert(\'أحسنت ✅\')">شكراً</button> <button onclick="alert(\'حاول تاني ❌\')">مرحباً</button>'),
+prog,
+()=>{let d=JSON.parse(localStorage.nexa||'[]');show('شهاداتي',d.length==lessons.length?'<p>🏆 مبروك! خلصت كل الدروس، كلمنا واتساب عشان شهادتك.</p>':'<p>خلصت '+d.length+' من '+lessons.length+'، كمّل الباقي وشهادتك بتظهر هنا.</p>')}
+];
+cards.forEach((c,i)=>{c.onclick=actions[i]});
+  </script>
 <div style="background:#fff;border:2px solid #6d28d9;border-radius:16px;padding:20px;margin-top:24px">
 <p style="color:#16a34a;font-weight:bold">Free Preview - درس مجاني</p>
 <h3 dir="ltr" style="text-align:left">A1 - Lesson 1: Introducing Yourself</h3>
