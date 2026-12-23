@@ -264,6 +264,16 @@ d.onclick=e=>{e.stopPropagation();actions[map[k]]()};
 }
 });
   </script>
+  <script>
+let free={
+ai:['🤖 الذكاء الاصطناعي، الدرس المجاني','<p><b>هدف الدرس:</b> تكتب طلب واضح للذكاء الاصطناعي.</p><p>الطلب الضعيف: اكتب لي عن التسويق</p><p>الطلب القوي: اكتب لي 5 أفكار تسويق لمحل عصير في السودان، بلغة بسيطة، في نقاط قصيرة.</p><p><b>القاعدة:</b> قول عايز شنو، لي منو، وبأي شكل.</p><p>✍️ جرّب هسي: اكتب طلب قوي لموضوع يهمك.</p>'],
+code:['💻 البرمجة، الدرس المجاني','<p><b>هدف الدرس:</b> أول سطر في أي موقع.</p><p dir="ltr" style="text-align:left;background:#f3f4f6;padding:10px;border-radius:8px">&lt;h1&gt;Hello NEXA&lt;/h1&gt;<br>&lt;p&gt;My first website&lt;/p&gt;</p><p><b>h1</b> يعني عنوان كبير، و<b>p</b> يعني فقرة كلام.</p><p>✍️ جرّب: شنو العنوان الحتكتبه لموقعك؟</p>'],
+mark:['📣 التسويق، الدرس المجاني','<p><b>هدف الدرس:</b> تبيع الفايدة، ما المنتج.</p><p>ضعيف: عندنا عصير مانجو</p><p>قوي: عصير مانجو بارد يرويك في عز الحر 🥭</p><p><b>القاعدة:</b> الزبون بيشتري النتيجة الحيحس بيها.</p><p>✍️ جرّب: اكتب جملة قوية لمنتج تعرفه.</p>'],
+think:['🧠 التفكير النقدي، الدرس المجاني','<p><b>هدف الدرس:</b> ما تصدق أي كلام طوالي.</p><p>اسأل 3 أسئلة:</p><p>1. منو القال الكلام ده؟<br>2. دليلو شنو؟<br>3. في رأي تاني مختلف؟</p><p>✍️ جرّب: طبّق الأسئلة دي على آخر خبر سمعته.</p>']
+};
+function openFree(k){show(free[k][0],free[k][1])}
+actions[1]=()=>show('دوراتي','<p>اضغط أي كورس وشوف درسه المجاني:</p><button onclick="openFree(\'ai\')" style="display:block;width:100%;margin:8px 0;padding:12px">🤖 الذكاء الاصطناعي</button><button onclick="openFree(\'code\')" style="display:block;width:100%;margin:8px 0;padding:12px">💻 البرمجة</button><button onclick="openFree(\'mark\')" style="display:block;width:100%;margin:8px 0;padding:12px">📣 التسويق</button><button onclick="openFree(\'think\')" style="display:block;width:100%;margin:8px 0;padding:12px">🧠 التفكير النقدي</button><button onclick="go(\'Free Preview\');document.getElementById(\'modal\').style.display=\'none\'" style="display:block;width:100%;margin:8px 0;padding:12px">📚 الإنجليزية A1</button>');
+  </script>
 <div style="background:#fff;border:2px solid #6d28d9;border-radius:16px;padding:20px;margin-top:24px">
 <p style="color:#16a34a;font-weight:bold">Free Preview - درس مجاني</p>
 <h3 dir="ltr" style="text-align:left">A1 - Lesson 1: Introducing Yourself</h3>
