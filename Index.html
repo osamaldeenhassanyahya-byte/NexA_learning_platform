@@ -252,6 +252,18 @@ m.onclick=e=>{if(e.target==m)m.style.display='none'};
 };
 cards.forEach((c,i)=>{c.onclick=actions[i]});
   </script>
+  <script>
+let map={'لوحة التحكم':0,'دوراتي':1,'المستويات التعليمية':2,'الدروس المصورة':3,'المذكرات':4,'الاختبارات':5,'تقدمي الدراسي':6,'شهاداتي':7};
+document.querySelectorAll('div').forEach(d=>{
+let t=d.textContent.trim();
+for(let k in map){
+if(t.includes(k)&&t.length<90){
+d.style.cursor='pointer';
+d.onclick=e=>{e.stopPropagation();actions[map[k]]()};
+}
+}
+});
+  </script>
 <div style="background:#fff;border:2px solid #6d28d9;border-radius:16px;padding:20px;margin-top:24px">
 <p style="color:#16a34a;font-weight:bold">Free Preview - درس مجاني</p>
 <h3 dir="ltr" style="text-align:left">A1 - Lesson 1: Introducing Yourself</h3>
