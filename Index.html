@@ -209,7 +209,25 @@ x.hidden=!x.hidden;
 <div style="background:#eef2ff;padding:16px;border-radius:14px">📈<br><b>My Progress</b><br>تقدمي الدراسي</div>
 <div style="background:#eef2ff;padding:16px;border-radius:14px">🏆<br><b>Certificates</b><br>شهاداتي</div>
 </div>
-
+<div id="panel" style="background:white;color:#111827;border-radius:16px;padding:18px;margin:16px 0;display:none"></div>
+<script>
+let cards=document.querySelectorAll('section>div>div'),panel=document.getElementById('panel');
+let lessons=['A1 Lesson 1','A1 Lesson 2','A1 Lesson 3','A1 Lesson 4'];
+function show(t,h){panel.style.display='block';panel.innerHTML='<h3>'+t+'</h3>'+h;panel.scrollIntoView({behavior:'smooth'})}
+function prog(){let d=JSON.parse(localStorage.nexa||'[]');show('تقدمي الدراسي',lessons.map((l,i)=>'<label style="display:block;margin:10px 0"><input type="checkbox" '+(d.includes(i)?'checked':'')+' onchange="toggle('+i+',this.checked)"> '+l+'</label>').join('')+'<b>نسبتك: '+Math.round(d.length/lessons.length*100)+'%</b>')}
+function toggle(i,on){let d=JSON.parse(localStorage.nexa||'[]');d=on?[...new Set([...d,i])]:d.filter(x=>x!=i);localStorage.nexa=JSON.stringify(d);prog()}
+let actions=[
+()=>show('لوحة التحكم','<p>أهلاً بيك في NEXA 👋 اختار أي كرت فوق.</p>'),
+()=>show('دوراتي','<p>📚 الإنجليزية A1<br>🤖 الذكاء الاصطناعي<br>💻 البرمجة<br>📣 التسويق</p>'),
+()=>show('المستويات التعليمية','<p>A1 مبتدئ ← A2 ← B1 ← B2</p>'),
+()=>show('الدروس المصورة','<p>🎬 فيديوهات الدروس حتتضاف هنا قريباً.</p>'),
+()=>show('المذكرات','<p>📄 مذكرات PDF حتتضاف هنا قريباً.</p>'),
+()=>show('الاختبارات','<p>What is your name?</p><button onclick="alert(\'أحسنت ✅\')">My name is Ali</button> <button onclick="alert(\'حاول تاني ❌\')">I is Ali</button>'),
+prog,
+()=>{let d=JSON.parse(localStorage.nexa||'[]');show('شهاداتي',d.length==lessons.length?'<p>🏆 مبروك! خلصت كل الدروس، شهادتك جاهزة، كلمنا واتساب.</p>':'<p>خلص كل الدروس أولاً، وبعدها شهادتك بتظهر هنا.</p>')}
+];
+cards.forEach((c,i)=>{c.style.cursor='pointer';c.onclick=actions[i]});
+</script>
 <div style="background:#fff;border:2px solid #6d28d9;border-radius:16px;padding:20px;margin-top:24px">
 <p style="color:#16a34a;font-weight:bold">Free Preview - درس مجاني</p>
 <h3 dir="ltr" style="text-align:left">A1 - Lesson 1: Introducing Yourself</h3>
