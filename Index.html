@@ -201,5 +201,22 @@ x.hidden=!x.hidden;
 <a href="https://wa.me/249922814732" target="_blank" style="color:#25D366;text-decoration:none;font-weight:bold;">📱 تواصل معنا عبر واتساب</a>
 <p style="margin:10px 5px 5px;font-size:14px;">© 2026 NexA. جميع الحقوق محفوظة</p>
 </footer>
+  <button id="installBtn" style="display:none;position:fixed;bottom:20px;left:20px;right:20px;z-index:9999;background:#4F46E5;color:white;border:none;padding:16px;border-radius:14px;font-size:18px;font-weight:bold;box-shadow:0 4px 15px rgba(0,0,0,.4);">📲 ثبّت تطبيق NEXA</button>
+<script>
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').style.display = 'block';
+});
+document.getElementById('installBtn').addEventListener('click', function() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function() {
+      document.getElementById('installBtn').style.display = 'none';
+    });
+  }
+});
+      </script>
 </body>
 </html>
