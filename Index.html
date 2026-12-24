@@ -493,3 +493,26 @@ if(h.nextElementSibling)h.nextElementSibling.style.display='none';
 }
 });
 </script>
+<script>
+let cards2=[
+['📊','My Dashboard','لوحة التحكم'],['📚','My Courses','دوراتي'],
+['🎯','Learning Levels','المستويات التعليمية'],['🎥','Video Lessons','الدروس المصورة'],
+['📄','Materials','المذكرات'],['📝','Online Quizzes','الاختبارات'],
+['📈','My Progress','تقدمي الدراسي'],['🏆','Certificates','شهاداتي']
+];
+setInterval(async()=>{
+let u=firebase.auth().currentUser;
+if(!u||dash.querySelector('[data-card]'))return;
+let snap=await firebase.firestore().collection('users').doc(u.uid).get();
+let data=snap.exists?snap.data():{};
+if(dash.querySelector('[data-card]'))return;
+dash.style.background='#0B1220';
+dash.style.padding='20px 14px';
+dash.innerHTML='<h3 style="color:white;text-align:center;font-size:28px">🎓 لوحة الطالب</h3>'+
+'<p style="color:white;text-align:center"><b>'+(data.name||'طالب NEXA')+'</b><br><span style="font-size:13px">'+u.email+'</span></p>'+
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px">'+
+cards2.map(c=>'<button data-card="'+c[2]+'" style="background:#EEF2FF;border:0;border-radius:18px;padding:22px 10px;text-align:right">'+
+'<div style="font-size:26px">'+c[0]+'</div><b>'+c[1]+'</b><br><span>'+c[2]+'</span></button>').join('')+
+'</div><div id="nexaCardInfo" style="color:white;text-align:center;margin-top:16px"></div>';
+},1000);
+</script>
