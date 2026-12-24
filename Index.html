@@ -434,3 +434,13 @@ location.reload();
 },1600);
 });
 </script>
+<script>
+setInterval(()=>{
+let u=firebase.auth().currentUser;
+let b=document.getElementById('nexaLogout');
+if(u&&b&&dash.style.display!=='none'){
+dash.appendChild(b);
+b.style.display='block';
+}
+},1000);
+</script>
