@@ -412,3 +412,25 @@ dash.innerHTML=
 dash.style.display='block';
 });
 </script>
+<script>
+document.getElementById('nexaStatus').style.color='#111827';
+firebase.auth().onAuthStateChanged(u=>{
+if(!u)return;
+setTimeout(async()=>{
+dash.appendChild(document.getElementById('nexaLogout'));
+let snap=await firebase.firestore().collection('users').doc(u.uid).get();
+let data=snap.exists?snap.data():{};
+if(data.name)return;
+let form=document.createElement('div');
+form.innerHTML='<input id="nexaFixName" placeholder="اكتب اسمك الكامل" style="width:100%;padding:12px;margin:10px 0;border:1px solid #C7D2FE;border-radius:10px;box-sizing:border-box">'+
+'<button id="nexaSaveName" style="width:100%;padding:12px;background:#4F46E5;color:white;border:0;border-radius:10px">حفظ الاسم في ملفي</button>';
+dash.prepend(form);
+document.getElementById('nexaSaveName').onclick=async()=>{
+let name=document.getElementById('nexaFixName').value.trim();
+if(!name)return alert('اكتب الاسم أول');
+await firebase.firestore().collection('users').doc(u.uid).set({name:name,email:u.email},{merge:true});
+location.reload();
+};
+},1600);
+});
+</script>
