@@ -565,3 +565,15 @@ if(!b||b.dataset.card=='hidden')return;
 openCard(b.dataset.card);
 });
 </script>
+<script>
+let box=document.getElementById('nexaStatus').parentElement;
+let foot=[...document.querySelectorAll('footer,section,div')]
+.filter(e=>e.textContent.includes('© 2026 NexA'))
+.sort((a,b)=>a.textContent.length-b.textContent.length)[0];
+while(foot.parentElement&&
+foot.parentElement.textContent.includes('NexA Learning Platform')&&
+!foot.parentElement.textContent.includes('حساب طالب')){
+foot=foot.parentElement;
+}
+foot.parentElement.insertBefore(box,foot);
+</script>
