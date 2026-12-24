@@ -592,3 +592,30 @@ myFoot=myFoot.parentElement;
 myFoot.parentElement.insertBefore(myBox,myFoot);
 })();
 </script>
+<script>
+(()=>{
+let nameIn=document.querySelector('input[placeholder*="الاسم"]');
+let signBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('إنشاء حساب'));
+let loginBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()=='دخول');
+if(!nameIn||!signBtn||!loginBtn)return;
+let tabs=document.createElement('div');
+tabs.style.cssText='display:flex;gap:8px;margin:12px 0';
+tabs.innerHTML='<button id="tabSignup" style="flex:1;padding:12px;border:0;border-radius:10px;background:#4F46E5;color:white;font-weight:bold">تسجيل جديد</button>'+
+'<button id="tabLogin" style="flex:1;padding:12px;border:0;border-radius:10px;background:#E5E7EB;color:#111827;font-weight:bold">تسجيل دخول</button>';
+nameIn.parentElement.insertBefore(tabs,nameIn);
+let tS=document.getElementById('tabSignup');
+let tL=document.getElementById('tabLogin');
+function mode(signup){
+nameIn.style.display=signup?'block':'none';
+signBtn.style.display=signup?'block':'none';
+loginBtn.style.display=signup?'none':'block';
+tS.style.background=signup?'#4F46E5':'#E5E7EB';
+tS.style.color=signup?'white':'#111827';
+tL.style.background=signup?'#E5E7EB':'#4F46E5';
+tL.style.color=signup?'#111827':'white';
+}
+tS.onclick=()=>mode(true);
+tL.onclick=()=>mode(false);
+mode(true);
+})();
+</script>
