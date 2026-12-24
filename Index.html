@@ -347,4 +347,43 @@ share.target='_blank';
 share.textContent='📤 شارك المنصة مع أصحابك';
 share.style.cssText='display:block;max-width:800px;margin:20px auto 60px;padding:16px;text-align:center;background:#16a34a;color:#fff;border-radius:16px;font-family:sans-serif;font-weight:bold;text-decoration:none;font-size:18px';
 pay.after(share);
+</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+apiKey:"AIzaSyB7CYUGziiryBbo51J_Mki2cyogrnb0Js4",
+authDomain:"nexa-74b13.firebaseapp.com",
+projectId:"nexa-74b13",
+storageBucket:"nexa-74b13.firebasestorage.app",
+messagingSenderId:"141584345354",
+appId:"1:141584345354:web:f0bf9a7ca49cc962c9b2f3"
+});
+let auth=firebase.auth(),db=firebase.firestore();
+let box=document.createElement('section');
+box.dir='rtl';
+box.style.cssText='max-width:800px;margin:20px auto;padding:20px;background:#fff;border:2px solid #4F46E5;border-radius:16px;text-align:center;font-family:sans-serif';
+box.innerHTML='<h2 style="color:#4F46E5">🔐 حساب طالب NEXA</h2><p id="nexaStatus">سجّل حساب جديد أو ادخل بحسابك</p><input id="nexaName" placeholder="الاسم الكامل" style="width:90%;padding:12px;margin:6px;border:1px solid #ccc;border-radius:10px"><input id="nexaEmail" type="email" placeholder="الإيميل" style="width:90%;padding:12px;margin:6px;border:1px solid #ccc;border-radius:10px"><input id="nexaPass" type="password" placeholder="كلمة السر (6 حروف على الأقل)" style="width:90%;padding:12px;margin:6px;border:1px solid #ccc;border-radius:10px"><br><button id="nexaRegister" style="background:#16a34a;color:#fff;border:0;padding:12px 20px;margin:6px;border-radius:10px;font-weight:bold">إنشاء حساب</button><button id="nexaLogin" style="background:#4F46E5;color:#fff;border:0;padding:12px 20px;margin:6px;border-radius:10px;font-weight:bold">تسجيل دخول</button><button id="nexaLogout" style="display:none;background:#dc2626;color:#fff;border:0;padding:12px 20px;margin:6px;border-radius:10px;font-weight:bold">خروج</button>';
+document.body.appendChild(box);
+let st=document.getElementById('nexaStatus');
+document.getElementById('nexaRegister').onclick=async()=>{
+try{
+let name=document.getElementById('nexaName').value.trim();
+let email=document.getElementById('nexaEmail').value.trim();
+let pass=document.getElementById('nexaPass').value;
+let r=await auth.createUserWithEmailAndPassword(email,pass);
+await db.collection('users').doc(r.user.uid).set({name:name,email:email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+st.textContent='✅ تم إنشاء حسابك يا '+name;
+}catch(e){st.textContent='⚠️ '+e.message;}
+};
+document.getElementById('nexaLogin').onclick=async()=>{
+try{
+await auth.signInWithEmailAndPassword(document.getElementById('nexaEmail').value.trim(),document.getElementById('nexaPass').value);
+}catch(e){st.textContent='⚠️ '+e.message;}
+};
+document.getElementById('nexaLogout').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+document.getElementById('nexaLogout').style.display=u?'inline-block':'none';
+if(u)st.textContent='👋 أهلاً بيك، إنت داخل بـ '+u.email;
+});
 </script>
