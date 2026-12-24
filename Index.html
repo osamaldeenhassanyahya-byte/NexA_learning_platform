@@ -386,4 +386,29 @@ auth.onAuthStateChanged(u=>{
 document.getElementById('nexaLogout').style.display=u?'inline-block':'none';
 if(u)st.textContent='👋 أهلاً بيك، إنت داخل بـ '+u.email;
 });
+</script><script>
+let dash=document.createElement('div');
+dash.dir='rtl';
+dash.style.cssText='display:none;margin-top:15px;padding:18px;background:#EEF2FF;border-radius:14px;text-align:right';
+document.getElementById('nexaStatus').parentElement.appendChild(dash);
+
+firebase.auth().onAuthStateChanged(async u=>{
+let ids=['nexaName','nexaEmail','nexaPass','nexaRegister','nexaLogin'];
+if(!u){
+dash.style.display='none';
+ids.forEach(id=>document.getElementById(id).style.display='');
+return;
+}
+ids.forEach(id=>document.getElementById(id).style.display='none');
+let snap=await firebase.firestore().collection('users').doc(u.uid).get();
+let data=snap.exists?snap.data():{};
+dash.innerHTML=
+'<h3 style="color:#4F46E5;margin:0 0 10px">🎓 لوحة الطالب</h3>'+
+'<p><b>الاسم:</b> '+(data.name||'طالب NEXA')+'</p>'+
+'<p><b>الإيميل:</b> '+u.email+'</p>'+
+'<p style="word-break:break-all"><b>رقم الملف:</b> '+u.uid+'</p>'+
+'<hr><h4>📚 كورساتي</h4><p>لسه ما عندك كورسات مسجلة.</p>'+
+'<h4>📈 تقدّمي</h4><p>0%</p>';
+dash.style.display='block';
+});
 </script>
