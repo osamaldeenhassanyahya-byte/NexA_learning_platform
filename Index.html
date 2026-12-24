@@ -682,3 +682,30 @@ setInterval(applyMode,800);
 applyMode();
 })();
 </script>
+<script>
+setInterval(()=>{
+let u=firebase.auth().currentUser;
+if(!u||document.getElementById('nexaStudents'))return;
+if(!u.email.startsWith('osam2026@'))return;
+let btn=document.createElement('button');
+btn.id='nexaStudents';
+btn.textContent='👥 الطلاب المسجلين';
+btn.style.cssText='display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:#16A34A;color:white;font-size:17px;font-weight:bold';
+btn.onclick=async()=>{
+btn.textContent='⏳ جاري التحميل...';
+try{
+let snap=await firebase.firestore().collection('users').get();
+let list=[];
+snap.forEach(d=>{
+let x=d.data();
+list.push('👤 '+(x.name||'بدون اسم')+' — '+(x.email||'').replace('@nexa.local',''));
+});
+alert('عدد الطلاب المسجلين: '+list.length+'\n\n'+list.join('\n'));
+}catch(err){
+alert('⚠️ '+err.message);
+}
+btn.textContent='👥 الطلاب المسجلين';
+};
+dash.appendChild(btn);
+},1000);
+</script>
