@@ -516,3 +516,22 @@ cards2.map(c=>'<button data-card="'+c[2]+'" style="background:#EEF2FF;border:0;b
 '</div><div id="nexaCardInfo" style="color:white;text-align:center;margin-top:16px"></div>';
 },1000);
 </script>
+<script>
+document.addEventListener('click',e=>{
+let b=e.target.closest('[data-card]');
+if(!b)return;
+let t=b.dataset.card;
+let info=document.getElementById('nexaCardInfo');
+if(!info){
+info=document.createElement('div');
+info.id='nexaCardInfo';
+info.style.cssText='color:white;text-align:center;margin-top:16px;font-size:18px';
+dash.appendChild(info);
+}
+info.textContent=
+t=='دوراتي'?'📚 لسه ما عندك دورات مسجلة.':
+t=='تقدمي الدراسي'?'📈 تقدمك الحالي: 0%':
+t+' — قريباً إن شاء الله 🚀';
+info.scrollIntoView({behavior:'smooth',block:'center'});
+});
+</script>
