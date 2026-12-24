@@ -480,3 +480,16 @@ t=='تقدمي الدراسي'?'📈 تقدمك الحالي: 0%':
 t+' — قريباً إن شاء الله 🚀';
 };
 </script>
+<script>
+document.querySelectorAll('h1,h2,h3').forEach(h=>{
+if(!h.textContent.includes('لوحة الطالب'))return;
+if(dash.contains(h))return;
+let sec=h.closest('section');
+if(sec&&!sec.contains(document.getElementById('nexaStatus'))){
+sec.style.display='none';
+}else{
+h.style.display='none';
+if(h.nextElementSibling)h.nextElementSibling.style.display='none';
+}
+});
+</script>
