@@ -619,3 +619,26 @@ tL.onclick=()=>mode(false);
 mode(true);
 })();
 </script>
+<script>
+(()=>{
+let mailIn=document.querySelector('input[placeholder*="الإيميل"]');
+if(!mailIn)return;
+mailIn.placeholder='اسم المستخدم (مثال: osam2026)';
+mailIn.type='text';
+document.addEventListener('click',e=>{
+let b=e.target.closest('button');
+if(!b)return;
+if(b.textContent.includes('إنشاء حساب')||b.textContent.trim()=='دخول'){
+let v=mailIn.value.trim().toLowerCase();
+if(v&&!v.includes('@'))mailIn.value=v+'@nexa.local';
+}
+},true);
+setInterval(()=>{
+document.querySelectorAll('p,span,div').forEach(el=>{
+if(el.children.length==0&&el.textContent.includes('@nexa.local')){
+el.textContent=el.textContent.replace('@nexa.local','');
+}
+});
+},1000);
+})();
+</script>
