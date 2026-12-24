@@ -577,3 +577,18 @@ foot=foot.parentElement;
 }
 foot.parentElement.insertBefore(box,foot);
 </script>
+<script>
+(()=>{
+let myBox=document.getElementById('nexaStatus').parentElement;
+let myFoot=[...document.querySelectorAll('footer,section,div')]
+.filter(e=>e.textContent.includes('2026 NexA'))
+.sort((a,b)=>a.textContent.length-b.textContent.length)[0];
+if(!myFoot)return;
+while(myFoot.parentElement&&
+myFoot.parentElement.textContent.includes('NexA Learning Platform')&&
+!myFoot.parentElement.textContent.includes('حساب طالب')){
+myFoot=myFoot.parentElement;
+}
+myFoot.parentElement.insertBefore(myBox,myFoot);
+})();
+</script>
