@@ -642,3 +642,43 @@ el.textContent=el.textContent.replace('@nexa.local','');
 },1000);
 })();
 </script>
+<script>
+(()=>{
+let nameIn2=document.querySelector('input[placeholder*="الاسم الكامل"]');
+let userIn=document.querySelector('input[placeholder*="اسم المستخدم"]');
+let passIn=document.querySelector('input[placeholder*="كلمة السر"]');
+let signBtn2=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('إنشاء حساب'));
+let loginBtn2=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('تسجيل دخول'));
+if(!nameIn2||!userIn||!signBtn2||!loginBtn2)return;
+let tabs2=document.createElement('div');
+tabs2.style.cssText='display:flex;gap:8px;margin:12px 0';
+tabs2.innerHTML='<button id="tabSignup2" style="flex:1;padding:12px;border:0;border-radius:10px;background:#4F46E5;color:white;font-weight:bold">تسجيل جديد</button>'+
+'<button id="tabLogin2" style="flex:1;padding:12px;border:0;border-radius:10px;background:#E5E7EB;font-weight:bold">عندي حساب</button>';
+nameIn2.parentElement.insertBefore(tabs2,nameIn2);
+let isSignup=true;
+function applyMode(){
+let logged=!!firebase.auth().currentUser;
+tabs2.style.display=logged?'none':'flex';
+nameIn2.style.display=!logged&&isSignup?'block':'none';
+userIn.style.display=logged?'none':'block';
+passIn.style.display=logged?'none':'block';
+signBtn2.style.display=!logged&&isSignup?'block':'none';
+loginBtn2.style.display=!logged&&!isSignup?'block':'none';
+document.getElementById('tabSignup2').style.background=isSignup?'#4F46E5':'#E5E7EB';
+document.getElementById('tabSignup2').style.color=isSignup?'white':'black';
+document.getElementById('tabLogin2').style.background=isSignup?'#E5E7EB':'#4F46E5';
+document.getElementById('tabLogin2').style.color=isSignup?'black':'white';
+}
+document.getElementById('tabSignup2').onclick=()=>{isSignup=true;applyMode();};
+document.getElementById('tabLogin2').onclick=()=>{isSignup=false;applyMode();};
+document.addEventListener('click',e=>{
+let b=e.target.closest('button');
+if(b&&(b==signBtn2||b==loginBtn2)){
+let v=userIn.value.trim().toLowerCase();
+if(v&&!v.includes('@'))userIn.value=v+'@nexa.local';
+}
+},true);
+setInterval(applyMode,800);
+applyMode();
+})();
+</script>
