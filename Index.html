@@ -535,3 +535,33 @@ t+' — قريباً إن شاء الله 🚀';
 info.scrollIntoView({behavior:'smooth',block:'center'});
 });
 </script>
+<script>
+let emptyMsg={
+'لوحة التحكم':'📭 فارغ، لسه ما في نشاط في حسابك.',
+'دوراتي':'📭 فارغ، لسه ما سجلت في أي دورة.',
+'المستويات التعليمية':'📭 فارغ، لسه ما في مستويات مضافة ليك.',
+'الدروس المصورة':'📭 فارغ، لسه ما في دروس مصورة.',
+'المذكرات':'📭 فارغ، لسه ما في مذكرات.',
+'الاختبارات':'📭 فارغ، لسه ما في اختبارات.',
+'تقدمي الدراسي':'📭 فارغ، تقدمك الحالي 0%.',
+'شهاداتي':'📭 فارغ، لسه ما عندك شهادات.'
+};
+async function openCard(t){
+let u=firebase.auth().currentUser;
+if(!u)return;
+dash.innerHTML='<span data-card="hidden" style="display:none"></span>'+
+'<button id="nexaBack" style="background:#4F46E5;color:white;border:0;border-radius:10px;padding:10px 18px">⬅ رجوع للوحة</button>'+
+'<h3 style="color:white;text-align:center;font-size:26px;margin:25px 0">'+t+'</h3>'+
+'<div style="background:#EEF2FF;border-radius:16px;padding:35px 15px;text-align:center;font-size:19px">'+
+(emptyMsg[t]||'📭 فارغ')+'</div>';
+document.getElementById('nexaBack').onclick=()=>{
+dash.innerHTML='';
+};
+dash.scrollIntoView({behavior:'smooth'});
+}
+document.addEventListener('click',e=>{
+let b=e.target.closest('[data-card]');
+if(!b||b.dataset.card=='hidden')return;
+openCard(b.dataset.card);
+});
+</script>
