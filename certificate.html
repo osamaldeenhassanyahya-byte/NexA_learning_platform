@@ -61,3 +61,11 @@ const outName=document.getElementById('outName'),outScore=document.getElementByI
 </script>
 </body>
 </html>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<script>
+let founder=[...document.querySelectorAll('.small')].find(p=>p.textContent.includes('Founder'));
+let sign=document.createElement('div');
+sign.textContent='Osamaldeen Hassan';
+sign.style.cssText="font-family:'Great Vibes',cursive;font-size:44px;color:#4c1d95;line-height:1;margin:10px 0 -6px;transform:rotate(-3deg)";
+founder.before(sign);
+</script>
