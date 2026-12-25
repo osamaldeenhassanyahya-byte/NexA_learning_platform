@@ -845,3 +845,32 @@ verifyBtn.textContent='✅ تحقق من شهادة NEXA';
 verifyBtn.style.cssText='display:block;max-width:800px;margin:20px auto;padding:16px;text-align:center;background:#6d28d9;color:#fff;border:2px solid #f59e0b;border-radius:16px;font-family:sans-serif;font-weight:bold;text-decoration:none;font-size:18px';
 document.body.appendChild(verifyBtn);
 </script>
+<script>
+setInterval(async()=>{
+let u=firebase.auth().currentUser;
+if(!u||!u.email.startsWith('osam2026@'))return;
+let frames=dash.querySelectorAll('iframe');
+if(!frames.length)return;
+let snap=await firebase.firestore().collection('lectures').get();
+let byTitle={};
+snap.forEach(doc=>{byTitle[doc.data().title]=doc.id;});
+frames.forEach(f=>{
+let card=f.parentElement;
+if(!card||card.querySelector('[data-del-lecture]'))return;
+let title=card.querySelector('b')?card.querySelector('b').textContent:'';
+let id=byTitle[title];
+if(!id)return;
+let btn=document.createElement('button');
+btn.dataset.delLecture=id;
+btn.textContent='🗑 حذف المحاضرة';
+btn.style.cssText='display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#DC2626;color:white;font-size:16px;font-weight:bold';
+btn.onclick=async()=>{
+if(!confirm('متأكد عايز تحذف: '+title+'؟'))return;
+await firebase.firestore().collection('lectures').doc(id).delete();
+card.remove();
+alert('✅ اتحذفت المحاضرة');
+};
+card.appendChild(btn);
+});
+},1500);
+</script>
