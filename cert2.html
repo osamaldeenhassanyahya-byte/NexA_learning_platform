@@ -55,3 +55,12 @@ let a=document.createElement('a');a.download='NEXA-Certificate.png';a.href=c.toD
 <script>
 document.getElementById('template').src='received_1053280024483495.jpeg';
 </script>
+<script>
+photoInput.onchange=e=>{
+let f=e.target.files[0];
+if(!f)return;
+let r=new FileReader();
+r.onload=()=>photo.src=r.result;
+r.readAsDataURL(f);
+};
+</script>
