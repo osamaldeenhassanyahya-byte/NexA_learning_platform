@@ -75,3 +75,9 @@ qr.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeUR
 <script>
 document.querySelector('.cert img').style.height='auto';
 </script>
+<script>
+setInterval(()=>{
+let q=document.querySelector('.cert img');
+if(q){q.style.cssText='width:140px!important;height:140px!important;aspect-ratio:1/1;object-fit:contain;margin-top:20px;display:block;margin-left:auto;margin-right:auto';}
+},300);
+</script>
