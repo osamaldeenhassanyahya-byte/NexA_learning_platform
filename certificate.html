@@ -55,3 +55,20 @@ document.getElementById('outInfo').innerHTML='Certificate No: '+num+'<br>Date of
 </script>
 </body>
 </html>
+<script>
+let qr=document.createElement('img');
+qr.style.cssText='width:130px;height:130px;margin-top:20px';
+qr.alt='Verify Certificate';
+document.querySelector('.cert').appendChild(qr);
+let note=document.createElement('p');
+note.textContent='Scan to verify this certificate';
+note.style.cssText='color:#555;font-size:14px';
+document.querySelector('.cert').appendChild(note);
+setInterval(()=>{
+let num=document.getElementById('number').value.trim();
+if(num){
+let link='https://osamaldeenhassanyahya-byte.github.io/NexA_learning_platform/verify.html?id='+encodeURIComponent(num);
+qr.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(link);
+}
+},500);
+</script>
