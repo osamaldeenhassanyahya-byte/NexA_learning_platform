@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXA Certificate</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+body{margin:0;padding:14px;background:#1e1b4b;text-align:center;font-family:Arial}
+input,button{padding:12px;margin:4px;border:0;border-radius:10px;font-size:15px}
+button{background:#f59e0b;font-weight:bold}.green{background:#16a34a;color:#fff}
+.cert{container-type:inline-size;position:relative;width:min(1200px,98vw);aspect-ratio:3/2;margin:16px auto;background:#fff}
+.template{position:absolute;inset:0;width:100%;height:100%}
+.photo{position:absolute;left:79.2%;top:9.5%;width:17%;height:32.5%;object-fit:cover;border-radius:1.2cqw}
+.name{position:absolute;left:6%;top:43.5%;width:70%;text-align:center;font-family:Georgia,serif;font-size:4.7cqw;font-weight:bold;color:#2e1065;white-space:nowrap}
+.score{position:absolute;left:46.8%;top:66.5%;font-family:Georgia,serif;font-size:3.4cqw;font-weight:bold;color:#2e1065}
+.no{position:absolute;left:23.8%;top:72%;font-size:1.85cqw;color:#2e1065}
+.date{position:absolute;left:23.8%;top:75.8%;font-size:1.85cqw;color:#2e1065}
+#qr{position:absolute;left:60.3%;top:73.2%;width:12.2%;height:18.3%}
+</style></head><body>
+<input id="name" placeholder="Student full name">
+<input id="score" placeholder="Score %">
+<input id="number" placeholder="NEXA-A1-2026-0001"><br>
+<label style="color:#fff">Student photo: </label><input id="photoInput" type="file" accept="image/*"><br>
+<button onclick="make()">Create Certificate</button>
+<button class="green" onclick="downloadCert()">⬇ Download Certificate</button>
+
+<div class="cert" id="cert">
+<img class="template" id="template" src="template.png">
+<img class="photo" id="photo">
+<div class="name" id="outName"></div>
+<div class="score" id="outScore"></div>
+<div class="no" id="outNo"></div>
+<div class="date" id="outDate"></div>
+<img id="qr">
+</div>
+
+<script>
+let exts=['template.jpg','template.jpeg','template.webp','template.PNG','template.JPG'],i=0;
+template.onerror=()=>{if(i<exts.length)template.src=exts[i++]};
+photoInput.onchange=e=>{if(e.target.files[0])photo.src=URL.createObjectURL(e.target.files[0])};
+function make(){
+outName.textContent=document.getElementById('name').value;
+outScore.textContent=document.getElementById('score').value?document.getElementById('score').value+'%':'';
+let num=document.getElementById('number').value.trim();
+outNo.textContent=num;
+outDate.textContent=new Date().toLocaleDateString('en-GB');
+let link='https://osamaldeenhassanyahya-byte.github.io/NexA_learning_platform/verify.html?id='+encodeURIComponent(num);
+qr.src='https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data='+encodeURIComponent(link);
+}
+async function downloadCert(){
+make();await new Promise(r=>setTimeout(r,900));
+let c=await html2canvas(cert,{scale:2,useCORS:true,backgroundColor:'#fff'});
+let a=document.createElement('a');a.download='NEXA-Certificate.png';a.href=c.toDataURL();a.click();
+}
+</script></body></html>
