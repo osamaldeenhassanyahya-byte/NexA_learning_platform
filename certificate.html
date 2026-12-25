@@ -85,3 +85,19 @@ body{padding:0;background:#fff}
 *{ -webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+let dl=document.createElement('button');
+dl.textContent='⬇ Download Certificate';
+dl.style.cssText='background:#16a34a;color:#fff';
+document.querySelector('.no-print').appendChild(dl);
+dl.onclick=async()=>{
+make();
+await new Promise(r=>setTimeout(r,800));
+let canvas=await html2canvas(document.querySelector('.cert'),{scale:2,useCORS:true,backgroundColor:'#ffffff'});
+let a=document.createElement('a');
+a.download='NEXA-Certificate.png';
+a.href=canvas.toDataURL('image/png');
+a.click();
+};
+  </script>
