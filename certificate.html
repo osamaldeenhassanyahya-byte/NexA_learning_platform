@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXA Certificate</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef2ff;margin:0;padding:20px;text-align:center}
+input,button{padding:12px;margin:5px;border-radius:10px;border:1px solid #ccc;font-size:16px}
+button{background:#6d28d9;color:#fff;border:0;font-weight:bold}
+.cert{background:#fff;max-width:900px;margin:20px auto;padding:50px 30px;border:8px solid #6d28d9;border-radius:20px}
+h1{color:#6d28d9;font-size:42px;margin:0}
+h2{font-size:30px;margin:10px}
+.name{font-size:36px;font-weight:bold;color:#111;border-bottom:2px solid #ddd;display:inline-block;padding:10px 30px}
+.small{color:#555;line-height:1.7}
+@media print{.no-print{display:none}body{background:#fff;padding:0}}
+</style>
+</head>
+<body>
+
+<div class="no-print">
+<input id="name" placeholder="Student full name">
+<input id="score" placeholder="Score %">
+<input id="number" placeholder="NEXA-A1-2026-0001">
+<br>
+<button onclick="make()">Create Certificate</button>
+<button onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<div class="cert">
+<h1>NEXA</h1>
+<p class="small">LEARNING PLATFORM</p>
+<h2>Certificate of Completion</h2>
+<p class="small">This is to certify that</p>
+<div class="name" id="outName">Student Name</div>
+<p class="small">
+has successfully completed<br>
+<b>English Language Level A1 (CEFR)</b><br>
+<span id="outScore"></span>
+</p>
+<p class="small" id="outInfo"></p>
+<p class="small"><b>Osamaldeen Hassan Yahya</b><br>Founder, NEXA Learning Platform</p>
+</div>
+
+<script>
+function make(){
+let n=document.getElementById('name').value;
+let s=document.getElementById('score').value;
+let num=document.getElementById('number').value;
+let d=new Date().toLocaleDateString('en-GB');
+document.getElementById('outName').textContent=n||'Student Name';
+document.getElementById('outScore').textContent=s?'Final Score: '+s+'%':'';
+document.getElementById('outInfo').innerHTML='Certificate No: '+num+'<br>Date of Issue: '+d;
+}
+</script>
+</body>
+</html>
