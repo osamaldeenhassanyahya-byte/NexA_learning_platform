@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify NEXA Certificate</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef2ff;margin:0;padding:20px;text-align:center}
+.box{background:#fff;max-width:600px;margin:30px auto;padding:30px;border-radius:20px}
+h1{color:#6d28d9}
+input,button{padding:14px;margin:5px;border-radius:10px;border:1px solid #ccc;font-size:16px;width:85%}
+button{background:#6d28d9;color:#fff;border:0;font-weight:bold}
+#result{margin-top:20px;line-height:1.8;font-size:18px}
+.ok{color:#16a34a;font-weight:bold;font-size:22px}
+.bad{color:#dc2626;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>NEXA</h1>
+<h2>Verify Certificate</h2>
+<p>Enter certificate number</p>
+<input id="num" placeholder="NEXA-A1-2026-0001">
+<button onclick="check()">Verify</button>
+<div id="result"></div>
+</div>
+
+<script>
+const records={
+"NEXA-A1-2026-0001":{name:"Mohammed Ahmed Adam",course:"English Language Level A1 (CEFR)",score:"85%",date:"25/12/2026"}
+};
+
+function check(){
+let n=document.getElementById('num').value.trim().toUpperCase();
+let r=records[n];
+let out=document.getElementById('result');
+if(r){
+out.innerHTML='<div class="ok">✓ Valid Certificate</div><b>'+r.name+'</b><br>'+r.course+'<br>Final Score: '+r.score+'<br>Date of Issue: '+r.date+'<br>Certificate No: '+n;
+}else{
+out.innerHTML='<div class="bad">✗ Certificate not found</div>Please check the number and try again.';
+}
+}
+
+let id=new URLSearchParams(location.search).get('id');
+if(id){document.getElementById('num').value=id;check();}
+</script>
+</body>
+</html>
