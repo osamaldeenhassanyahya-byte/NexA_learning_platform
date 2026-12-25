@@ -101,3 +101,81 @@ a.href=canvas.toDataURL('image/png');
 a.click();
 };
   </script>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXA Certificate</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:14px;background:#1e1b4b;font-family:Georgia,serif;text-align:center}
+input,button{padding:12px;margin:4px;border:0;border-radius:10px;font-size:15px}
+button{background:#f59e0b;font-weight:bold}.green{background:#16a34a;color:#fff}
+.cert{container-type:inline-size;position:relative;width:min(1200px,98vw);aspect-ratio:1.414;margin:18px auto;overflow:hidden;text-align:left;color:#1f2937;background:linear-gradient(135deg,#fff 55%,#ede9fe);border:.7cqw solid #4c1d95;outline:.25cqw solid #f59e0b;outline-offset:-1.6cqw;border-radius:2cqw;padding:3.5cqw 22cqw 3cqw 5cqw}
+.cert:before{content:"";position:absolute;right:-8cqw;top:-8cqw;width:28cqw;height:28cqw;background:linear-gradient(135deg,#6d28d9,#2e1065);border-radius:50%;border-bottom:.7cqw solid #f59e0b}
+.cert:after{content:"";position:absolute;left:-9cqw;bottom:-11cqw;width:30cqw;height:30cqw;background:linear-gradient(135deg,#f59e0b,#6d28d9);border-radius:50%}
+.logo{font-size:6cqw;color:#4c1d95;font-weight:bold;line-height:.9}.logo span{font-size:3.2cqw}
+.sub{font-family:Arial;font-weight:bold;letter-spacing:.35cqw;color:#4c1d95;font-size:1.7cqw}
+.slogan{font-style:italic;color:#6d28d9;font-size:1.6cqw;margin:.6cqw 0 1.5cqw}
+.ribbon{background:linear-gradient(90deg,#f59e0b,#6d28d9 15%,#4c1d95 85%,#f59e0b);color:#fff;text-align:center;font-size:3.6cqw;padding:1.2cqw;border-radius:1cqw;box-shadow:0 .5cqw 1cqw #0003}
+.center{text-align:center}.certify{font-style:italic;font-size:2.2cqw;margin:1.6cqw}
+.name{font-size:4.6cqw;font-weight:bold;color:#2e1065;border-bottom:.25cqw solid #f59e0b;padding-bottom:.7cqw}
+.done{font-style:italic;font-size:2.2cqw;margin-top:1.2cqw}
+.level{font-size:2.8cqw;font-weight:bold;color:#4c1d95}
+.score{font-size:2.4cqw}.score b{color:#4c1d95;font-size:3.2cqw}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-top:1.6cqw;font-family:Arial;font-size:1.55cqw;position:relative;z-index:2}
+.sign{font-family:'Great Vibes',cursive;font-size:3.8cqw;color:#4c1d95;border-bottom:.2cqw solid #4c1d95;transform:rotate(-2deg)}
+#qr{width:11cqw;height:11cqw;background:#fff;padding:.4cqw;border:.25cqw solid #4c1d95;border-radius:1cqw}
+.verify{background:#4c1d95;color:#fff;text-align:center;border-radius:.6cqw;padding:.4cqw;font-size:1.3cqw}
+.photo{position:absolute;right:3.5cqw;top:5cqw;width:15cqw;height:18cqw;object-fit:cover;border:.35cqw solid #6d28d9;border-radius:1.5cqw;background:#ddd;z-index:2}
+.seal{position:absolute;right:4.5cqw;top:26cqw;width:13cqw;height:13cqw;border-radius:50%;background:radial-gradient(circle,#fde68a,#f59e0b);border:.45cqw dashed #92400e;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Arial;font-weight:bold;color:#78350f;font-size:2.2cqw;z-index:2}
+.future{position:absolute;right:3cqw;bottom:3cqw;width:16cqw;text-align:center;font-style:italic;color:#4c1d95;font-size:1.9cqw;z-index:2}
+</style></head><body>
+<div>
+<input id="name" placeholder="Student full name">
+<input id="score" placeholder="Score %">
+<input id="number" placeholder="NEXA-A1-2026-0001"><br>
+<label style="color:#fff;font-family:Arial">Student photo: </label><input id="photoInput" type="file" accept="image/*"><br>
+<button onclick="make()">Create Certificate</button>
+<button class="green" onclick="downloadCert()">⬇ Download Certificate</button>
+</div>
+
+<div class="cert" id="cert">
+<img class="photo" id="photo">
+<div class="seal">★<br>NEXA<br>★</div>
+<div class="logo"><span>🎓📖</span> NEXA</div>
+<div class="sub">LEARNING PLATFORM</div>
+<div class="slogan">Learn • Practice • Achieve</div>
+<div class="ribbon">Certificate of Completion</div>
+<div class="center">
+<div class="certify">— This is to certify that —</div>
+<div class="name" id="outName">Student Name</div>
+<div class="done">has successfully completed</div>
+<div class="level">English Language Level A1 (CEFR)</div>
+<div class="score">Final Score: <b id="outScore">85%</b></div>
+</div>
+<div class="bottom">
+<div><div id="outInfo"></div><div class="sign">Osamaldeen Hassan</div>Founder, NEXA Learning Platform</div>
+<div><img id="qr"><div class="verify">✓ Verify Certificate</div></div>
+</div>
+<div class="future">Together for<br>a brighter future</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+photoInput.onchange=e=>{if(e.target.files[0])photo.src=URL.createObjectURL(e.target.files[0])};
+function make(){
+outName.textContent=name.value||'Student Name';
+outScore.textContent=(score.value||'85')+'%';
+let num=number.value.trim();
+outInfo.innerHTML='Certificate No: '+num+'<br>Date of Issue: '+new Date().toLocaleDateString('en-GB')+'<br><br>';
+let link='https://osamaldeenhassanyahya-byte.github.io/NexA_learning_platform/verify.html?id='+encodeURIComponent(num);
+qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data='+encodeURIComponent(link);
+}
+async function downloadCert(){
+make();await new Promise(r=>setTimeout(r,900));
+let c=await html2canvas(cert,{scale:2,useCORS:true,backgroundColor:'#fff'});
+let a=document.createElement('a');a.download='NEXA-Certificate.png';a.href=c.toDataURL();a.click();
+}
+make();
+</script></body></html>
