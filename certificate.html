@@ -69,3 +69,11 @@ sign.textContent='Osamaldeen Hassan';
 sign.style.cssText="font-family:'Great Vibes',cursive;font-size:44px;color:#4c1d95;line-height:1;margin:10px 0 -6px;transform:rotate(-3deg)";
 founder.before(sign);
 </script>
+<script>
+[...document.querySelectorAll('div')].forEach(d=>{
+if(d.textContent.trim()==='Osamaldeen Hassan'){
+d.style.fontSize='36px';
+d.style.whiteSpace='nowrap';
+}
+});
+</script>
