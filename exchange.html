@@ -143,5 +143,16 @@ box.innerHTML='<button onclick="this.parentElement.remove()" style="width:100%;b
 document.body.appendChild(box);
 };
 document.body.appendChild(voiceBtn);
+</script><script>
+voiceBtn.onclick=function(){
+let u=firebase.auth().currentUser;
+if(!u){alert('سجّل دخولك أول');return;}
+let name=(myProfile&&myProfile.name)||'طالب NEXA';
+let room='NEXA-Language-Exchange-74b13';
+let box=document.createElement('div');
+box.style.cssText='position:fixed;inset:0;z-index:100;background:#020617';
+box.innerHTML='<button onclick="this.parentElement.remove()" style="width:100%;border-radius:0;background:#dc2626">❌ خروج من الغرفة</button><iframe src="https://fairmeeting.net/'+room+'#userInfo.displayName=%22'+encodeURIComponent(name)+'%22&config.startWithVideoMuted=true&config.prejoinConfig.enabled=false" allow="camera;microphone;fullscreen;display-capture" style="width:100%;height:calc(100% - 50px);border:0"></iframe>';
+document.body.appendChild(box);
+};
 </script></body>
 </html>
