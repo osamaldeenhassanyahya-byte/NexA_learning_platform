@@ -1504,3 +1504,64 @@ e.target.textContent='💾 حفظ المستوى';
 }
 });
   </script>
+<script>
+document.addEventListener('click',async e=>{
+let card=e.target.closest('#adminCards > div > div');
+if(!card)return;
+let u=firebase.auth().currentUser;
+if(!u||!u.email.startsWith('osam2026@'))return;
+let t=card.textContent;
+let view=document.getElementById('adminCardView');
+if(!view){
+view=document.createElement('div');
+view.id='adminCardView';
+view.style.cssText='background:white;border:2px solid #7C3AED;border-radius:16px;padding:18px;margin:16px 0;text-align:right';
+let cards=document.getElementById('adminCards');
+cards.parentNode.insertBefore(view,cards.nextSibling);
+}
+view.innerHTML='<p>جاري التحميل...</p>';
+view.scrollIntoView({behavior:'smooth'});
+try{
+if(t.includes('Video Lessons')||t.includes('Materials')){
+let col=t.includes('Video')?'lectures':'notes';
+let title=t.includes('Video')?'🎥 الدروس المصورة':'📄 المذكرات';
+let snap=await firebase.firestore().collection(col).get();
+let html='<h3>'+title+' ('+snap.size+')</h3>';
+if(snap.empty)html+='<p>لسه ما في حاجة مضافة</p>';
+snap.forEach(d=>{
+let v=d.data();
+html+='<div style="border:1px solid #DDD6FE;border-radius:12px;padding:12px;margin:8px 0">'+
+'<b>'+(v.title||'بدون عنوان')+'</b><br>'+
+(v.url?'<a href="'+v.url+'" target="_blank">▶️ فتح</a>':'')+'</div>';
+});
+view.innerHTML=html;
+}else if(t.includes('My Courses')||t.includes('Learning Levels')){
+view.innerHTML='<h3>📚 دوراتي والمستويات</h3>'+
+['A1','A2','B1','B2','C1'].map(l=>
+'<div style="border:1px solid #DDD6FE;border-radius:12px;padding:14px;margin:8px 0">'+
+'<b>مستوى '+l+'</b>'+(l==='A1'?' ✅ مفتوح حالياً':' 🔒 قريباً')+'</div>').join('');
+}else if(t.includes('Online Quizzes')){
+view.innerHTML='<h3>📝 الاختبارات</h3><p>الاختبارات بتظهر هنا بعد إضافة أول اختبار.</p>';
+}else if(t.includes('My Progress')){
+let snap=await firebase.firestore().collection('users').get();
+let paid=0;
+snap.forEach(d=>{if(d.data().paid)paid++;});
+view.innerHTML='<h3>📈 تقدم المنصة</h3>'+
+'<p>إجمالي الطلاب: <b>'+snap.size+'</b></p>'+
+'<p>المفعّلين: <b>'+paid+'</b></p>'+
+'<p>لسه ما اتفعّلوا: <b>'+(snap.size-paid)+'</b></p>';
+}else if(t.includes('Certificates')){
+view.innerHTML='<h3>🏆 الشهادات</h3><p>طلبات الشهادات بتظهر هنا.</p>';
+}else{
+view.innerHTML='<h3>🏠 لوحتي</h3><p>دي لوحة تحكم الأدمن، أزرارك فوق والكروت تحت.</p>';
+}
+}catch(err){
+view.innerHTML='<p>⚠️ '+err.message+'</p>';
+}
+});
+setInterval(()=>{
+document.querySelectorAll('#adminCards > div > div').forEach(c=>{
+c.style.cursor='pointer';
+});
+},1000);
+</script>
