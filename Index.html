@@ -1207,3 +1207,32 @@ location.reload();
 }catch(err){}
 },1000);
 </script>
+<script>
+let nexaInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+e.preventDefault();
+nexaInstallPrompt=e;
+});
+setInterval(()=>{
+if(document.getElementById('nexaInstall'))return;
+let b=document.createElement('button');
+b.id='nexaInstall';
+b.innerHTML='📲 تثبيت التطبيق';
+b.style.cssText='position:fixed;bottom:90px;left:14px;z-index:9999;background:linear-gradient(90deg,#7C3AED,#4C1D95);color:white;border:2px solid #C9A227;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:bold;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+b.onclick=async()=>{
+if(nexaInstallPrompt){
+nexaInstallPrompt.prompt();
+await nexaInstallPrompt.userChoice;
+nexaInstallPrompt=null;
+}else{
+alert('📲 لتثبيت منصة NEXA:\n\n'+
+'1️⃣ اضغط النقاط الثلاثة ⋮ فوق في المتصفح\n'+
+'2️⃣ اختر: تثبيت التطبيق\n'+
+'أو: إضافة إلى الشاشة الرئيسية\n'+
+'3️⃣ اضغط: تثبيت / إضافة\n\n'+
+'حتلقى أيقونة NEXA في شاشة تلفونك 🎓');
+}
+};
+document.body.appendChild(b);
+},1000);
+</script>
