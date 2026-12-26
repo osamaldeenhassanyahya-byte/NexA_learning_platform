@@ -941,3 +941,67 @@ document.getElementById('noteBack2').onclick=()=>{dash.innerHTML='';};
 dash.scrollIntoView({behavior:'smooth'});
 },true);
    </script>
+<script>
+setInterval(()=>{
+let u=firebase.auth().currentUser;
+if(!u)return;
+if(u.email.startsWith('osam2026@')){
+if(document.getElementById('nexaCode'))return;
+let btn=document.createElement('button');
+btn.id='nexaCode';
+btn.textContent='🔑 توليد كود تفعيل لطالب';
+btn.style.cssText='display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:#7C3AED;color:white;font-size:17px;font-weight:bold';
+btn.onclick=async()=>{
+let name=prompt('اسم الطالب شنو؟');
+if(!name)return;
+let code='NEXA-'+Math.random().toString(36).slice(2,6).toUpperCase()+
+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+await firebase.firestore().collection('codes').doc(code).set({
+name:name,used:false,usedBy:'',
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+let text='السلام عليكم '+name+' 👋\n'+
+'ده كود تفعيل حسابك في منصة NEXA 🎓\n\n'+
+'🔑 الكود: '+code+'\n\n'+
+'طريقة التفعيل:\n'+
+'1️⃣ ادخل المنصة وسجل دخولك\n'+
+'https://osamaldeenhassanyahya-byte.github.io/NexA_learning_platform/\n'+
+'2️⃣ اضغط زر 🔑 عندي كود تفعيل\n'+
+'3️⃣ الصق الكود واضغط تفعيل\n\n'+
+'⚠️ الكود بيشتغل مرة واحدة بس، ما تشاركو مع زول';
+dash.innerHTML='<span data-card="hidden" style="display:none"></span>'+
+'<button id="codeBack" style="background:#4F46E5;color:white;border:0;border-radius:10px;padding:10px 18px">⬅ رجوع للوحة</button>'+
+'<div style="background:white;border-radius:14px;padding:16px;margin:14px 0;text-align:center">'+
+'<p>كود الطالب <b>'+name+'</b></p>'+
+'<b style="font-size:24px;color:#7C3AED">'+code+'</b><br><br>'+
+'<a href="https://wa.me/?text='+encodeURIComponent(text)+'" target="_blank" '+
+'style="display:block;padding:14px;border-radius:12px;background:#25D366;color:white;font-weight:bold;text-decoration:none">💬 إرسال في الواتساب</a></div>';
+document.getElementById('codeBack').onclick=()=>{dash.innerHTML='';};
+dash.scrollIntoView({behavior:'smooth'});
+};
+dash.appendChild(btn);
+}else{
+if(window.nexaPaid)return;
+if(document.getElementById('nexaRedeem'))return;
+let btn=document.createElement('button');
+btn.id='nexaRedeem';
+btn.textContent='🔑 عندي كود تفعيل';
+btn.style.cssText='position:fixed;bottom:18px;left:18px;right:18px;z-index:999;padding:15px;border:0;border-radius:14px;background:#7C3AED;color:white;font-size:17px;font-weight:bold;box-shadow:0 4px 16px rgba(0,0,0,.35)';
+btn.onclick=async()=>{
+let code=prompt('الصق كود التفعيل هنا');
+if(!code)return;
+code=code.trim().toUpperCase();
+let ref=firebase.firestore().collection('codes').doc(code);
+let snap=await ref.get();
+if(!snap.exists){alert('⚠️ الكود غلط، اتأكد منو');return;}
+if(snap.data().used){alert('⚠️ الكود ده اتستخدم قبل كده');return;}
+await ref.update({used:true,usedBy:u.uid});
+await firebase.firestore().collection('users').doc(u.uid)
+.update({paid:true});
+alert('🎉 اتفعّل حسابك، أهلاً بيك في NEXA');
+location.reload();
+};
+document.body.appendChild(btn);
+}
+},1000);
+  </script>
