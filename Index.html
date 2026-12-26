@@ -1236,3 +1236,74 @@ alert('📲 لتثبيت منصة NEXA:\n\n'+
 document.body.appendChild(b);
 },1000);
 </script>
+<script>
+setInterval(()=>{
+let u=firebase.auth().currentUser;
+if(!u||!u.email.startsWith('osam2026@'))return;
+document.querySelectorAll('h1,h2,h3,div,p').forEach(el=>{
+if(el.children.length===0&&el.textContent.includes('حساب طالب')){
+el.textContent=el.textContent.replace('حساب طالب','لوحة تحكم الأدمن');
+}
+});
+let codeBtn=document.getElementById('nexaCode');
+if(codeBtn&&!document.getElementById('nexaProfile')){
+let b=document.createElement('button');
+b.id='nexaProfile';
+b.innerHTML='🗂️ ملف الطالب';
+b.style.cssText='display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#0EA5E9;color:white;font-size:17px;font-weight:bold;margin:10px 0';
+b.onclick=async()=>{
+dash.innerHTML='<span data-card="hidden" style="display:none"></span>'+
+'<button id="profBack" style="background:#4F46E5;color:white;border:0;border-radius:10px;padding:10px 18px">⬅ رجوع للوحة</button>'+
+'<h3>🗂️ ملفات الطلاب</h3><p>جاري التحميل...</p>';
+document.getElementById('profBack').onclick=()=>{dash.innerHTML='';};
+try{
+let snap=await firebase.firestore().collection('users').get();
+let html='<button id="profBack" style="background:#4F46E5;color:white;border:0;border-radius:10px;padding:10px 18px">⬅ رجوع للوحة</button>'+
+'<h3>🗂️ ملفات الطلاب ('+snap.size+')</h3>';
+snap.forEach(d=>{
+let v=d.data();
+html+='<button class="profItem" data-id="'+d.id+'" '+
+'style="display:block;width:100%;text-align:right;padding:14px;margin:8px 0;border:1px solid #DDD6FE;border-radius:12px;background:white;font-size:16px">'+
+(v.paid?'✅ ':'⏳ ')+'<b>'+(v.name||'بدون اسم')+'</b><br>'+
+'<small>'+(v.username||v.email||'')+'</small></button>';
+});
+dash.innerHTML=html;
+document.getElementById('profBack').onclick=()=>{dash.innerHTML='';};
+document.querySelectorAll('.profItem').forEach(btn=>{
+btn.onclick=async()=>{
+let d=await firebase.firestore().collection('users').doc(btn.dataset.id).get();
+let v=d.data()||{};
+dash.innerHTML='<button id="profBack" style="background:#4F46E5;color:white;border:0;border-radius:10px;padding:10px 18px">⬅ رجوع للطلاب</button>'+
+'<div style="background:white;border:2px solid #7C3AED;border-radius:16px;padding:18px;margin:14px 0;text-align:right">'+
+'<h3>👤 '+(v.name||'بدون اسم')+'</h3>'+
+'<p>اسم المستخدم: <b>'+(v.username||v.email||'-')+'</b></p>'+
+'<p>الحالة: <b>'+(v.paid?'✅ مفعّل':'⏳ ما مفعّل')+'</b></p>'+
+'<p>التقدم: <b>'+(v.progress||0)+'%</b></p>'+
+'<p>الدروس المكتملة: <b>'+(v.completed||0)+'</b></p>'+
+'<p>درجات الاختبارات: <b>'+(v.scores?JSON.stringify(v.scores):'لسه ما في')+'</b></p>'+
+'</div>';
+document.getElementById('profBack').onclick=()=>b.onclick();
+};
+});
+}catch(err){dash.innerHTML='<p>⚠️ '+err.message+'</p>';}
+dash.scrollIntoView({behavior:'smooth'});
+};
+codeBtn.parentNode.insertBefore(b,codeBtn.nextSibling);
+}
+if(!document.getElementById('adminCards')){
+let cards=document.createElement('div');
+cards.id='adminCards';
+cards.style.cssText='background:#0B1220;border-radius:20px;padding:16px;margin:16px 0';
+let items=[
+['🏠','My Dashboard','لوحتي'],['📚','My Courses','دوراتي'],
+['🎯','Learning Levels','المستويات التعليمية'],['🎥','Video Lessons','الدروس المصورة'],
+['📄','Materials','المذكرات'],['📝','Online Quizzes','الاختبارات'],
+['📈','My Progress','تقدمي الدراسي'],['🏆','Certificates','شهاداتي']];
+cards.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+items.map(i=>'<div style="background:#EEF2FF;border-radius:18px;padding:20px 12px;text-align:right">'+
+'<div style="font-size:30px">'+i[0]+'</div>'+
+'<b>'+i[1]+'</b><br><small>'+i[2]+'</small></div>').join('')+'</div>';
+dash.parentNode.insertBefore(cards,dash.nextSibling);
+}
+},1000);
+                            </script>
