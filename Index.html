@@ -1788,3 +1788,24 @@ document.getElementById('exNative').onchange=loadEx;
 document.getElementById('exLearn').onchange=loadEx;
 loadEx();
 </script>
+<script>
+let exLevel=document.createElement('select');
+exLevel.id='exLevel';
+exLevel.innerHTML='<option>مبتدئ</option><option>متوسط</option><option>متقدم</option>';
+exLevel.style.cssText='padding:12px;margin:6px;border-radius:10px';
+let exLevelLabel=document.createElement('label');
+exLevelLabel.textContent=' مستواي في اللغة العايز أتعلمها ';
+document.getElementById('exWa').before(exLevelLabel,exLevel,document.createElement('br'));
+document.getElementById('exSave').onclick=async()=>{
+let u=firebase.auth().currentUser,m=document.getElementById('exMsg');
+if(!u){m.textContent='⚠️ سجّل دخولك في حساب NEXA أول';return;}
+try{
+await firebase.firestore().collection('languageProfiles').doc(u.uid).set({name:document.getElementById('exName').value.trim()||'طالب NEXA',native:document.getElementById('exNative').value,learning:document.getElementById('exLearn').value,level:exLevel.value,whatsapp:document.getElementById('exWa').value.replace(/[^0-9]/g,''),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+m.textContent='✅ اتحفظ بروفايلك';loadEx();
+}catch(e){m.textContent='⚠️ '+e.message;}
+};
+let oldLoadEx=loadEx;
+loadEx=async function(){
+await oldLoadEx();
+};
+  </script>
