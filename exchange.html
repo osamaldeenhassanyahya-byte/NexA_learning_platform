@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXA تبادل اللغات</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#0f172a;color:#fff;padding-bottom:80px}
+header{background:linear-gradient(135deg,#16a34a,#7c3aed);padding:22px;text-align:center}
+header h1{margin:0;font-size:26px}
+.card{background:#1e293b;margin:14px;padding:16px;border-radius:18px}
+input,select{width:100%;padding:13px;margin:7px 0;border:0;border-radius:12px;font-size:16px}
+button{background:#16a34a;color:#fff;border:0;padding:13px 20px;border-radius:12px;font-weight:bold;font-size:16px;cursor:pointer}
+.purple{background:#7c3aed}.gray{background:#475569}
+.partner{background:#fff;color:#111;border-radius:16px;padding:16px;margin:12px 0}
+nav{position:fixed;bottom:0;right:0;left:0;background:#020617;display:flex;border-top:1px solid #334155}
+nav button{flex:1;background:none;border-radius:0;padding:16px 5px}
+nav button.on{color:#4ade80}
+.page{display:none}.page.on{display:block}
+#msgs{height:45vh;overflow:auto;padding:10px}
+.bubble{max-width:75%;padding:10px 14px;border-radius:16px;margin:8px 0;clear:both}
+.mine{background:#7c3aed;float:left}.theirs{background:#e5e7eb;color:#111;float:right}
+.row{display:flex;gap:8px}.row input{flex:1}
+a{color:#4ade80}
+</style>
+</head>
+<body>
+<header><h1>🌍 NEXA تبادل اللغات</h1><p>اتعلم لغة، وعلّم لغتك</p></header>
+
+<div id="auth" class="card" style="display:none">
+<h2>تسجيل الدخول</h2>
+<input id="email" type="email" placeholder="الإيميل">
+<input id="pass" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+<button class="purple" onclick="register()">حساب جديد</button>
+<p id="authMsg"></p>
+</div>
+
+<section id="partners" class="page on">
+<div class="card"><h2>شركاء الممارسة</h2>
+<label><input type="checkbox" id="only" checked style="width:auto"> المناسبين لي بس</label>
+<div id="list">جاري التحميل...</div></div>
+</section>
+
+<section id="chatPage" class="page">
+<div class="card"><h2 id="chatTitle">المحادثات</h2>
+<div id="msgs">اختار شريك من صفحة الشركاء واضغط محادثة 💬</div>
+<div class="row"><input id="text" placeholder="اكتب رسالتك..."><button class="purple" onclick="send()">إرسال</button></div>
+</div>
+</section>
+
+<section id="profile" class="page">
+<div class="card"><h2>بروفايلي</h2>
+<input id="name" placeholder="اسمك">
+<label>لغتي الأم</label>
+<select id="native"><option>العربية</option><option>الإنجليزية</option><option>الفرنسية</option><option>الإسبانية</option><option>التركية</option></select>
+<label>عايز أتعلم</label>
+<select id="learn"><option>الإنجليزية</option><option>العربية</option><option>الفرنسية</option><option>الإسبانية</option><option>التركية</option></select>
+<label>مستواي</label>
+<select id="level"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select>
+<button onclick="saveProfile()">حفظ بروفايلي</button>
+<button class="gray" onclick="firebase.auth().signOut()">تسجيل خروج</button>
+<p id="msg"></p>
+<p><a href="Index.html">⬅ الرجوع لـ NEXA</a></p>
+</div>
+</section>
+
+<nav>
+<button id="n1" class="on" onclick="show('partners',this)">🌍<br>الشركاء</button>
+<button onclick="show('chatPage',this)">💬<br>المحادثة</button>
+<button onclick="show('profile',this)">👤<br>بروفايلي</button>
+</nav>
+
+<script>
+let esc=s=>String(s||'').replace(/[<>&"]/g,'');
+let chatId=null,unsub=null,myProfile=null;
+function show(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');}
+async function start(){
+let html=await (await fetch('Index.html')).text();
+let get=k=>{let m=html.match(new RegExp(k+"\\s*:\\s*['\\\"]([^'\\\"]+)"));return m?m[1]:'';};
+firebase.initializeApp({apiKey:get('apiKey'),authDomain:get('authDomain'),projectId:get('projectId'),storageBucket:get('storageBucket'),messagingSenderId:get('messagingSenderId'),appId:get('appId')});
+firebase.auth().onAuthStateChanged(async u=>{
+document.getElementById('auth').style.display=u?'none':'block';
+if(u){let d=await firebase.firestore().collection('languageProfiles').doc(u.uid).get();if(d.exists){myProfile=d.data();name.value=myProfile.name||'';native.value=myProfile.native||'العربية';learn.value=myProfile.learning||'الإنجليزية';level.value=myProfile.level||'مبتدئ';}}
+loadPartners();
+});
+}
+function login(){firebase.auth().signInWithEmailAndPassword(email.value,pass.value).catch(e=>authMsg.textContent='⚠️ '+e.message);}
+function register(){firebase.auth().createUserWithEmailAndPassword(email.value,pass.value).catch(e=>authMsg.textContent='⚠️ '+e.message);}
+async function saveProfile(){
+let u=firebase.auth().currentUser;if(!u){msg.textContent='⚠️ سجّل دخولك أول';return;}
+myProfile={name:name.value.trim()||'طالب NEXA',native:native.value,learning:learn.value,level:level.value};
+await firebase.firestore().collection('languageProfiles').doc(u.uid).set({...myProfile,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+msg.textContent='✅ اتحفظ بروفايلك';loadPartners();
+}
+async function loadPartners(){
+let box=document.getElementById('list');
+try{
+let snap=await firebase.firestore().collection('languageProfiles').limit(50).get();
+let h='',n=0,u=firebase.auth().currentUser;
+snap.forEach(d=>{let x=d.data();
+if(only.checked&&myProfile&&!(x.native===myProfile.learning&&x.learning===myProfile.native))return;
+if(u&&d.id===u.uid)return;
+n++;h+='<div class="partner"><b>👤 '+esc(x.name)+'</b><p>يتكلم: '+esc(x.native)+' | يتعلم: '+esc(x.learning)+' | '+esc(x.level||'')+'</p><button class="purple" onclick="openChat(\''+d.id+'\',\''+esc(x.name)+'\')">💬 محادثة</button></div>';});
+box.innerHTML=n?h:'<p>لسه ما في شريك مناسب، شيل علامة الفلترة عشان تشوف الكل</p>';
+}catch(e){box.textContent='⚠️ '+e.message;}
+}
+only.onchange=loadPartners;
+function openChat(otherUid,otherName){
+let u=firebase.auth().currentUser;if(!u){alert('سجّل دخولك أول');return;}
+chatId=[u.uid,otherUid].sort().join('_');
+chatTitle.textContent='💬 '+otherName;
+show('chatPage',document.querySelectorAll('nav button')[1]);
+if(unsub)unsub();
+unsub=firebase.firestore().collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(snap=>{
+let h='';snap.forEach(d=>{let x=d.data();h+='<div class="bubble '+(x.from===u.uid?'mine':'theirs')+'">'+esc(x.text)+'</div>';});
+msgs.innerHTML=h||'ابدأ المحادثة، قول مرحبا 👋';msgs.scrollTop=msgs.scrollHeight;
+},e=>msgs.textContent='⚠️ '+e.message);
+}
+async function send(){
+let u=firebase.auth().currentUser;if(!chatId||!text.value.trim())return;
+await firebase.firestore().collection('chats').doc(chatId).collection('messages').add({text:text.value.trim(),from:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+text.value='';
+}
+start();
+</script>
+</body>
+</html>
