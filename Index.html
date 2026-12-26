@@ -1734,3 +1734,30 @@ location.reload();
 }catch(err){alert('⚠️ '+err.message);}
 });
                                   </script>
+<script>
+let ex=document.createElement('section');
+ex.dir='rtl';
+ex.style.cssText='max-width:800px;margin:20px auto;padding:20px;background:#fff;border:2px solid #16a34a;border-radius:16px;text-align:center;font-family:sans-serif;color:#111';
+ex.innerHTML='<h2 style="color:#16a34a">🌍 تبادل اللغات</h2><p>سجّل دخولك أول، بعدها اعمل بروفايلك عشان تلقى شريك ممارسة</p><input id="exName" placeholder="اسمك" style="width:90%;padding:12px;margin:6px;border:1px solid #ccc;border-radius:10px"><br><label>لغتي الأم </label><select id="exNative" style="padding:12px;margin:6px;border-radius:10px"><option>العربية</option><option>الإنجليزية</option><option>الفرنسية</option><option>الإسبانية</option><option>التركية</option></select><label> عايز أتعلم </label><select id="exLearn" style="padding:12px;margin:6px;border-radius:10px"><option>الإنجليزية</option><option>العربية</option><option>الفرنسية</option><option>الإسبانية</option><option>التركية</option></select><br><input id="exWa" placeholder="رقم واتساب بالمفتاح، مثال 2499..." style="width:90%;padding:12px;margin:6px;border:1px solid #ccc;border-radius:10px"><br><button id="exSave" style="background:#16a34a;color:#fff;border:0;padding:12px 24px;margin:8px;border-radius:10px;font-weight:bold">حفظ بروفايلي</button><p id="exMsg"></p><div id="exList">جاري تحميل الشركاء...</div>';
+document.body.appendChild(ex);
+let esc=s=>String(s||'').replace(/[<>&"]/g,'');
+document.getElementById('exSave').onclick=async()=>{
+let u=firebase.auth().currentUser,m=document.getElementById('exMsg');
+if(!u){m.textContent='⚠️ سجّل دخولك في حساب NEXA أول';return;}
+try{
+await firebase.firestore().collection('languageProfiles').doc(u.uid).set({name:document.getElementById('exName').value.trim()||'طالب NEXA',native:document.getElementById('exNative').value,learning:document.getElementById('exLearn').value,whatsapp:document.getElementById('exWa').value.replace(/[^0-9]/g,''),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+m.textContent='✅ اتحفظ بروفايلك';loadEx();
+}catch(e){m.textContent='⚠️ '+e.message;}
+};
+async function loadEx(){
+let box=document.getElementById('exList');
+try{
+let snap=await firebase.firestore().collection('languageProfiles').limit(50).get();
+if(snap.empty){box.innerHTML='لسه ما في شركاء، كن أول واحد';return;}
+let h='<h3>شركاء الممارسة</h3>';
+snap.forEach(d=>{let x=d.data();h+='<div style="border:1px solid #bbf7d0;border-radius:12px;padding:14px;margin:10px"><b>👤 '+esc(x.name)+'</b><p>يتكلم: '+esc(x.native)+' | يتعلم: '+esc(x.learning)+'</p>'+(x.whatsapp?'<a href="https://wa.me/'+esc(x.whatsapp)+'" target="_blank" style="background:#25D366;color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:bold">واتساب</a>':'')+'</div>';});
+box.innerHTML=h;
+}catch(e){box.innerHTML='⚠️ '+e.message;}
+}
+loadEx();
+  </script>
