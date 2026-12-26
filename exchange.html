@@ -128,5 +128,20 @@ text.value='';
 }
 start();
 </script>
-</body>
+<script>
+let voiceBtn=document.createElement('button');
+voiceBtn.textContent='🎙️ غرفة صوتية';
+voiceBtn.style.cssText='position:fixed;bottom:95px;left:16px;z-index:99;background:linear-gradient(135deg,#16a34a,#7c3aed);box-shadow:0 4px 18px rgba(0,0,0,.5)';
+voiceBtn.onclick=function(){
+let u=firebase.auth().currentUser;
+if(!u){alert('سجّل دخولك أول');return;}
+let name=(myProfile&&myProfile.name)||'طالب NEXA';
+let room='NEXA-Language-Exchange-74b13';
+let box=document.createElement('div');
+box.style.cssText='position:fixed;inset:0;z-index:100;background:#020617';
+box.innerHTML='<button onclick="this.parentElement.remove()" style="width:100%;border-radius:0;background:#dc2626">❌ خروج من الغرفة</button><iframe src="https://meet.jit.si/'+room+'#userInfo.displayName=%22'+encodeURIComponent(name)+'%22&config.startWithVideoMuted=true" allow="camera;microphone;fullscreen;display-capture" style="width:100%;height:calc(100% - 50px);border:0"></iframe>';
+document.body.appendChild(box);
+};
+document.body.appendChild(voiceBtn);
+</script></body>
 </html>
