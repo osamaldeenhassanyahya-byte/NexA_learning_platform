@@ -1484,3 +1484,23 @@ dash.innerHTML='<p>⚠️ '+err.message+'</p>';
 }
 });
   </script>
+<script>
+document.addEventListener('click',async e=>{
+let item=e.target.closest('.profItem');
+if(item){window.nexaStudentId=item.dataset.id;return;}
+if(e.target.id!=='lvlSave')return;
+e.preventDefault();
+let id=window.nexaStudentId;
+if(!id){alert('⚠️ ارجع للطلاب وافتح الملف من جديد');return;}
+let lvl=document.getElementById('lvlSel').value;
+e.target.textContent='جاري الحفظ...';
+try{
+await firebase.firestore().collection('users').doc(id).update({level:lvl});
+alert('✅ اتحفظ: الطالب مسجل في '+lvl);
+e.target.textContent='💾 حفظ المستوى';
+}catch(err){
+alert('⚠️ '+err.message);
+e.target.textContent='💾 حفظ المستوى';
+}
+});
+  </script>
