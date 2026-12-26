@@ -1005,3 +1005,90 @@ document.body.appendChild(btn);
 }
 },1000);
   </script>
+<script>
+setInterval(()=>{
+let u=firebase.auth().currentUser;
+if(!u||!u.email.startsWith('osam2026@'))return;
+let old=document.getElementById('nexaCode');
+if(!old||old.dataset.card)return;
+old.dataset.card='1';
+old.onclick=async()=>{
+let name=prompt('اسم الطالب شنو؟');
+if(!name)return;
+let code='NEXA-'+Math.random().toString(36).slice(2,6).toUpperCase()+
+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+try{
+await firebase.firestore().collection('codes').doc(code).set({
+name:name,used:false,usedBy:'',
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+}catch(err){alert('⚠️ '+err.message);return;}
+let text='السلام عليكم '+name+' 👋\n'+
+'ده كود تفعيل حسابك في منصة NEXA 🎓\n\n'+
+'🔑 الكود: '+code+'\n\n'+
+'طريقة التفعيل:\n'+
+'1️⃣ ادخل المنصة وسجل دخولك\n'+
+'https://osamaldeenhassanyahya-byte.github.io/NexA_learning_platform/\n'+
+'2️⃣ اضغط زر 🔑 عندي كود تفعيل\n'+
+'3️⃣ الصق الكود واضغط تفعيل\n\n'+
+'⚠️ الكود بيشتغل مرة واحدة بس، ما تشاركو مع زول';
+dash.innerHTML='<span data-card="hidden" style="display:none"></span>'+
+'<button id="cardBack" style="background:#4F46E5;color:white;border:0;border-radius:10px;padding:10px 18px">⬅ رجوع للوحة</button>'+
+'<div style="background:linear-gradient(135deg,#0B0620,#2E1065 55%,#7C3AED);border:2px solid #C9A227;border-radius:22px;padding:22px;margin:16px 0;color:white;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)">'+
+'<div style="font-size:30px;font-weight:900;letter-spacing:2px">🎓 NEXA</div>'+
+'<div style="color:#C9A227;font-size:13px;letter-spacing:3px">LEARNING PLATFORM</div>'+
+'<h3 style="margin:16px 0 4px;font-size:26px">بطاقة تفعيل</h3>'+
+'<div style="color:#C9A227;font-size:12px;letter-spacing:2px">STUDENT ACTIVATION CARD</div>'+
+'<div style="background:rgba(255,255,255,.08);border:1px solid #7C3AED;border-radius:14px;padding:12px;margin:16px 0">'+
+'<small style="color:#C4B5FD">اسم الطالب</small>'+
+'<div style="font-size:22px;font-weight:bold">'+name+'</div></div>'+
+'<div style="display:flex;gap:10px">'+
+'<div style="flex:1;background:rgba(255,255,255,.08);border:1px solid #7C3AED;border-radius:14px;padding:12px">'+
+'<small style="color:#C4B5FD">الدفعة</small>'+
+'<div style="font-weight:bold">الدفعة التأسيسية</div></div>'+
+'<div style="flex:1;background:rgba(255,255,255,.08);border:1px solid #7C3AED;border-radius:14px;padding:12px">'+
+'<small style="color:#C4B5FD">المستوى</small>'+
+'<div style="font-weight:bold">إنجليزي A1</div></div></div>'+
+'<div style="background:rgba(255,255,255,.08);border:1px solid #C9A227;border-radius:14px;padding:14px;margin:14px 0">'+
+'<small style="color:#C4B5FD">🔑 كود التفعيل</small>'+
+'<div style="font-size:26px;font-weight:900;color:#E9D5FF;letter-spacing:1px">'+code+'</div></div>'+
+'<small style="color:#C4B5FD">الكود بيشتغل مرة واحدة بس</small></div>'+
+'<button id="cardDownload" style="display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#C9A227;color:#1A1200;font-size:17px;font-weight:bold;margin-bottom:10px">⬇️ تنزيل البطاقة صورة</button>'+
+'<a href="https://wa.me/?text='+encodeURIComponent(text)+'" target="_blank" '+
+'style="display:block;text-align:center;padding:14px;border-radius:12px;background:#25D366;color:white;font-weight:bold;text-decoration:none">💬 إرسال الكود في الواتساب</a>';
+document.getElementById('cardBack').onclick=()=>{dash.innerHTML='';};
+document.getElementById('cardDownload').onclick=()=>{
+let cv=document.createElement('canvas');
+cv.width=1200;cv.height=720;
+let x=cv.getContext('2d');
+let g=x.createLinearGradient(0,0,1200,720);
+g.addColorStop(0,'#0B0620');g.addColorStop(.55,'#2E1065');g.addColorStop(1,'#7C3AED');
+x.fillStyle=g;x.fillRect(0,0,1200,720);
+x.strokeStyle='#C9A227';x.lineWidth=6;x.strokeRect(18,18,1164,684);
+x.textAlign='center';x.fillStyle='white';
+x.font='900 64px Arial';x.fillText('NEXA 🎓',600,110);
+x.fillStyle='#C9A227';x.font='28px Arial';
+x.fillText('L E A R N I N G   P L A T F O R M',600,155);
+x.fillStyle='white';x.font='bold 58px Arial';
+x.fillText('بطاقة تفعيل',600,245);
+x.fillStyle='#C4B5FD';x.font='30px Arial';
+x.fillText('اسم الطالب',600,330);
+x.fillStyle='white';x.font='bold 52px Arial';
+x.fillText(name,600,395);
+x.fillStyle='#C4B5FD';x.font='30px Arial';
+x.fillText('الدفعة التأسيسية  •  إنجليزي A1',600,465);
+x.strokeStyle='#C9A227';x.lineWidth=3;
+x.strokeRect(300,510,600,110);
+x.fillStyle='#E9D5FF';x.font='900 54px Arial';
+x.fillText(code,600,585);
+x.fillStyle='#C4B5FD';x.font='26px Arial';
+x.fillText('الكود بيشتغل مرة واحدة بس',600,670);
+let a=document.createElement('a');
+a.download='NEXA-card-'+name+'.png';
+a.href=cv.toDataURL('image/png');
+a.click();
+};
+dash.scrollIntoView({behavior:'smooth'});
+};
+},1000);
+</script>
