@@ -1809,3 +1809,46 @@ loadEx=async function(){
 await oldLoadEx();
 };
   </script>
+<script>
+let chatBox=document.createElement('div');
+chatBox.style.cssText='display:none;border:2px solid #7c3aed;border-radius:16px;padding:14px;margin:14px 0;background:#faf5ff';
+chatBox.innerHTML='<h3 id="chatTitle" style="color:#7c3aed"></h3><div id="chatMsgs" style="max-height:300px;overflow:auto;text-align:right"></div><input id="chatText" placeholder="اكتب رسالتك..." style="width:70%;padding:12px;border:1px solid #ccc;border-radius:10px"><button id="chatSend" style="background:#7c3aed;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:bold">إرسال</button>';
+document.getElementById('exList').after(chatBox);
+let chatId=null,unsub=null;
+window.openChat=function(otherUid,otherName){
+let u=firebase.auth().currentUser;
+if(!u){alert('سجّل دخولك أول');return;}
+if(otherUid===u.uid){alert('دي إنت 😅 اختار شريك تاني');return;}
+chatId=[u.uid,otherUid].sort().join('_');
+chatBox.style.display='block';
+document.getElementById('chatTitle').textContent='💬 محادثة مع '+otherName;
+chatBox.scrollIntoView({behavior:'smooth'});
+if(unsub)unsub();
+unsub=firebase.firestore().collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(snap=>{
+let h='',me=firebase.auth().currentUser.uid;
+snap.forEach(d=>{let x=d.data();let mine=x.from===me;h+='<div style="margin:8px;text-align:'+(mine?'left':'right')+'"><span style="display:inline-block;padding:10px 14px;border-radius:14px;background:'+(mine?'#7c3aed;color:#fff':'#e5e7eb')+'">'+esc(x.text)+'</span></div>';});
+document.getElementById('chatMsgs').innerHTML=h||'ابدأ المحادثة، قول مرحبا 👋';
+let b=document.getElementById('chatMsgs');b.scrollTop=b.scrollHeight;
+},e=>{document.getElementById('chatMsgs').textContent='⚠️ '+e.message;});
+};
+document.getElementById('chatSend').onclick=async()=>{
+let t=document.getElementById('chatText'),u=firebase.auth().currentUser;
+if(!chatId||!t.value.trim())return;
+try{
+await firebase.firestore().collection('chats').doc(chatId).collection('messages').add({text:t.value.trim(),from:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+t.value='';
+}catch(e){alert('⚠️ '+e.message);}
+};
+loadEx=async function(){
+let box=document.getElementById('exList');
+let myNative=document.getElementById('exNative').value,myLearn=document.getElementById('exLearn').value,only=document.getElementById('exOnly').checked;
+try{
+let snap=await firebase.firestore().collection('languageProfiles').limit(50).get();
+let h='<h3>شركاء الممارسة</h3>',n=0;
+snap.forEach(d=>{let x=d.data();if(only&&!(x.native===myLearn&&x.learning===myNative))return;n++;
+h+='<div style="border:1px solid #bbf7d0;border-radius:12px;padding:14px;margin:10px"><b>👤 '+esc(x.name)+'</b><p>يتكلم: '+esc(x.native)+' | يتعلم: '+esc(x.learning)+(x.level?' | المستوى: '+esc(x.level):'')+'</p><button onclick="openChat(\''+d.id+'\',\''+esc(x.name)+'\')" style="background:#7c3aed;color:#fff;border:0;padding:10px 20px;border-radius:10px;font-weight:bold">💬 محادثة</button></div>';});
+box.innerHTML=n?h:h+'<p>لسه ما في شريك مناسب، شيل علامة الفلترة عشان تشوف الكل</p>';
+}catch(e){box.innerHTML='⚠️ '+e.message;}
+};
+loadEx();
+                                                                                                                                                                      </script>
