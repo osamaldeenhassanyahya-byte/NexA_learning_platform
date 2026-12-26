@@ -1565,3 +1565,59 @@ c.style.cursor='pointer';
 });
 },1000);
 </script>
+<script>
+document.addEventListener('click',async e=>{
+let u=firebase.auth().currentUser;
+if(!u||u.email.startsWith('osam2026@'))return;
+let el=e.target.closest('div');
+if(!el||el.closest('#adminCards')||el.closest('#hwBox'))return;
+let t=el.textContent.trim();
+let keys=['Video Lessons','Materials','My Progress','My Courses','Learning Levels','Online Quizzes','Certificates'];
+let key=keys.find(k=>t.includes(k)&&t.length<80);
+if(!key)return;
+let view=document.getElementById('stuCardView');
+if(!view){
+view=document.createElement('div');
+view.id='stuCardView';
+view.style.cssText='background:white;border:2px solid #7C3AED;border-radius:16px;padding:18px;margin:16px 0;text-align:right';
+dash.parentNode.insertBefore(view,dash.nextSibling);
+}
+view.innerHTML='<p>جاري التحميل...</p>';
+view.scrollIntoView({behavior:'smooth'});
+try{
+let me=await firebase.firestore().collection('users').doc(u.uid).get();
+let v=me.data()||{};
+if(key==='Video Lessons'||key==='Materials'){
+if(!v.paid){
+view.innerHTML='<h3>🔒 مقفول</h3><p>فعّل حسابك بالكود عشان تفتح المحتوى.</p>';
+return;
+}
+let col=key==='Video Lessons'?'lectures':'notes';
+let snap=await firebase.firestore().collection(col).get();
+let html='<h3>'+(key==='Video Lessons'?'🎥 الدروس المصورة':'📄 المذكرات')+' ('+snap.size+')</h3>';
+if(snap.empty)html+='<p>لسه ما في حاجة مضافة</p>';
+snap.forEach(d=>{
+let x=d.data();
+html+='<div style="border:1px solid #DDD6FE;border-radius:12px;padding:12px;margin:8px 0">'+
+'<b>'+(x.title||'بدون عنوان')+'</b><br>'+
+(x.url?'<a href="'+x.url+'" target="_blank">▶️ فتح</a>':'')+'</div>';
+});
+view.innerHTML=html;
+}else if(key==='My Progress'){
+view.innerHTML='<h3>📈 تقدمي الدراسي</h3>'+
+'<p>المستوى: <b>'+(v.level||'لسه ما اتحدد')+'</b></p>'+
+'<p>التقدم: <b>'+(v.progress||0)+'%</b></p>'+
+'<p>الحالة: <b>'+(v.paid?'✅ مفعّل':'⏳ ما مفعّل')+'</b></p>';
+}else if(key==='My Courses'||key==='Learning Levels'){
+view.innerHTML='<h3>📚 مستواي</h3>'+
+'<p>إنت مسجل في مستوى <b>'+(v.level||'لسه ما اتحدد، كلم الإدارة')+'</b></p>';
+}else if(key==='Online Quizzes'){
+view.innerHTML='<h3>📝 الاختبارات</h3><p>الاختبارات بتظهر هنا قريباً.</p>';
+}else{
+view.innerHTML='<h3>🏆 شهاداتي</h3><p>شهادتك بتظهر هنا بعد إكمال المستوى.</p>';
+}
+}catch(err){
+view.innerHTML='<p>⚠️ '+err.message+'</p>';
+}
+});
+  </script>
