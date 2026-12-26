@@ -1761,3 +1761,30 @@ box.innerHTML=h;
 }
 loadEx();
   </script>
+<script>
+let exFilter=document.createElement('label');
+exFilter.innerHTML='<input type="checkbox" id="exOnly" checked> أظهر المناسبين لي بس';
+exFilter.style.cssText='display:block;margin:14px;font-weight:bold;color:#16a34a';
+document.getElementById('exList').before(exFilter);
+async function loadEx(){
+let box=document.getElementById('exList');
+let myNative=document.getElementById('exNative').value;
+let myLearn=document.getElementById('exLearn').value;
+let only=document.getElementById('exOnly').checked;
+try{
+let snap=await firebase.firestore().collection('languageProfiles').limit(50).get();
+let h='<h3>شركاء الممارسة</h3>',n=0;
+snap.forEach(d=>{
+let x=d.data();
+if(only && !(x.native===myLearn && x.learning===myNative))return;
+n++;
+h+='<div style="border:1px solid #bbf7d0;border-radius:12px;padding:14px;margin:10px"><b>👤 '+esc(x.name)+'</b><p>يتكلم: '+esc(x.native)+' | يتعلم: '+esc(x.learning)+'</p>'+(x.whatsapp?'<a href="https://wa.me/'+esc(x.whatsapp)+'" target="_blank" style="background:#25D366;color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:bold">واتساب</a>':'')+'</div>';
+});
+box.innerHTML=n?h:h+'<p>لسه ما في شريك مناسب ليك، شيل علامة الفلترة عشان تشوف الكل</p>';
+}catch(e){box.innerHTML='⚠️ '+e.message;}
+}
+document.getElementById('exOnly').onchange=loadEx;
+document.getElementById('exNative').onchange=loadEx;
+document.getElementById('exLearn').onchange=loadEx;
+loadEx();
+</script>
