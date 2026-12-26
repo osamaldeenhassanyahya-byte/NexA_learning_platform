@@ -1307,3 +1307,115 @@ dash.parentNode.insertBefore(cards,dash.nextSibling);
 }
 },1000);
                             </script>
+<script>
+setInterval(()=>{
+let u=firebase.auth().currentUser;
+if(!u)return;
+let admin=u.email.startsWith('osam2026@');
+if(admin){
+let b=document.getElementById('nexaProfile');
+if(b&&!b.dataset.v2){
+b.dataset.v2='1';
+b.onclick=async()=>{
+dash.innerHTML='<span data-card="hidden" style="display:none"></span><p>جاري التحميل...</p>';
+let snap=await firebase.firestore().collection('users').get();
+let html='<button id="profBack" style="background:#4F46E5;color:white;border:0;border-radius:10px;padding:10px 18px">⬅ رجوع للوحة</button>'+
+'<h3>🗂️ ملفات الطلاب ('+snap.size+')</h3>';
+snap.forEach(d=>{
+let v=d.data();
+html+='<button class="profItem" data-id="'+d.id+'" style="display:block;width:100%;text-align:right;padding:14px;margin:8px 0;border:1px solid #DDD6FE;border-radius:12px;background:white;font-size:16px">'+
+(v.paid?'✅ ':'⏳ ')+'<b>'+(v.name||'بدون اسم')+'</b> '+
+'<span style="background:#7C3AED;color:white;border-radius:999px;padding:2px 10px;font-size:13px">'+(v.level||'بدون مستوى')+'</span><br>'+
+'<small>'+(v.username||v.email||'')+'</small></button>';
+});
+dash.innerHTML=html;
+document.getElementById('profBack').onclick=()=>{dash.innerHTML='';};
+document.querySelectorAll('.profItem').forEach(btn=>{
+btn.onclick=async()=>{
+let id=btn.dataset.id;
+let d=await firebase.firestore().collection('users').doc(id).get();
+let v=d.data()||{};
+let hw=await firebase.firestore().collection('homework')
+.where('uid','==',id).get();
+let hwHtml='<h4>📝 واجبات الطالب ('+hw.size+')</h4>';
+if(hw.empty)hwHtml+='<p>لسه ما رسل واجب</p>';
+hw.forEach(h=>{
+let x=h.data();
+hwHtml+='<div style="border:1px solid #DDD6FE;border-radius:12px;padding:12px;margin:8px 0">'+
+'<b>'+(x.title||'واجب')+'</b><p>'+(x.text||'')+'</p>'+
+(x.link?'<a href="'+x.link+'" target="_blank">🔗 فتح المرفق</a>':'')+
+'<p>الدرجة: <b>'+(x.grade||'لسه ما اتصحح')+'</b></p>'+
+'<button class="gradeBtn" data-id="'+h.id+'" style="background:#16A34A;color:white;border:0;border-radius:8px;padding:8px 14px">✏️ تصحيح وإعطاء درجة</button></div>';
+});
+dash.innerHTML='<button id="profBack" style="background:#4F46E5;color:white;border:0;border-radius:10px;padding:10px 18px">⬅ رجوع للطلاب</button>'+
+'<div style="background:white;border:2px solid #7C3AED;border-radius:16px;padding:18px;margin:14px 0;text-align:right">'+
+'<h3>👤 '+(v.name||'بدون اسم')+'</h3>'+
+'<p>اسم المستخدم: <b>'+(v.username||v.email||'-')+'</b></p>'+
+'<p>الحالة: <b>'+(v.paid?'✅ مفعّل':'⏳ ما مفعّل')+'</b></p>'+
+'<p>التقدم: <b>'+(v.progress||0)+'%</b></p>'+
+'<label>المستوى المسجل فيهو:</label>'+
+'<select id="lvlSel" style="width:100%;padding:12px;border-radius:10px;margin:8px 0">'+
+['A1','A2','B1','B2','C1'].map(l=>'<option '+(v.level===l?'selected':'')+'>'+l+'</option>').join('')+
+'</select>'+
+'<button id="lvlSave" style="width:100%;padding:12px;border:0;border-radius:10px;background:#7C3AED;color:white;font-weight:bold">💾 حفظ المستوى</button>'+
+hwHtml+'</div>';
+document.getElementById('profBack').onclick=()=>b.onclick();
+document.getElementById('lvlSave').onclick=async()=>{
+let lvl=document.getElementById('lvlSel').value;
+await firebase.firestore().collection('users').doc(id).update({level:lvl});
+alert('✅ اتحفظ: الطالب مسجل في '+lvl);
+};
+document.querySelectorAll('.gradeBtn').forEach(g=>{
+g.onclick=async()=>{
+let grade=prompt('اكتب الدرجة أو التعليق، مثال: 9/10 أحسنت');
+if(!grade)return;
+await firebase.firestore().collection('homework').doc(g.dataset.id).update({grade:grade});
+alert('✅ اتحفظ التصحيح');
+btn.onclick();
+};
+});
+dash.scrollIntoView({behavior:'smooth'});
+};
+});
+};
+}
+}else{
+if(document.getElementById('hwBox'))return;
+let sec=document.createElement('div');
+sec.id='hwBox';
+sec.style.cssText='background:white;border:2px solid #7C3AED;border-radius:16px;padding:18px;margin:16px 0;text-align:right';
+sec.innerHTML='<h3>📝 واجبي</h3>'+
+'<input id="hwTitle" placeholder="عنوان الواجب، مثال: واجب الدرس الأول" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;margin-bottom:8px">'+
+'<textarea id="hwText" rows="5" placeholder="اكتب حل الواجب هنا..." style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;margin-bottom:8px"></textarea>'+
+'<input id="hwLink" placeholder="رابط صورة الواجب (اختياري)" style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;margin-bottom:8px">'+
+'<button id="hwSend" style="width:100%;padding:13px;border:0;border-radius:10px;background:#7C3AED;color:white;font-size:16px;font-weight:bold">📤 إرسال الواجب</button>'+
+'<div id="hwList"></div>';
+dash.parentNode.insertBefore(sec,dash.nextSibling);
+document.getElementById('hwSend').onclick=async()=>{
+let title=document.getElementById('hwTitle').value.trim();
+let text=document.getElementById('hwText').value.trim();
+if(!title||!text){alert('اكتب عنوان الواجب والحل');return;}
+let me=await firebase.firestore().collection('users').doc(u.uid).get();
+await firebase.firestore().collection('homework').add({
+uid:u.uid,name:(me.data()||{}).name||'',
+title:title,text:text,
+link:document.getElementById('hwLink').value.trim(),
+grade:'',
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+alert('✅ اترسل واجبك، بالتوفيق');
+location.reload();
+};
+firebase.firestore().collection('homework').where('uid','==',u.uid).get()
+.then(snap=>{
+let html='<h4>واجباتي المرسلة ('+snap.size+')</h4>';
+snap.forEach(h=>{
+let x=h.data();
+html+='<div style="border:1px solid #DDD6FE;border-radius:12px;padding:10px;margin:8px 0">'+
+'<b>'+x.title+'</b><br><small>الدرجة: '+(x.grade||'في انتظار التصحيح ⏳')+'</small></div>';
+});
+document.getElementById('hwList').innerHTML=html;
+});
+}
+},1000);
+  </script>
