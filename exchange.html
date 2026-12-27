@@ -2302,4 +2302,19 @@ playBotVoice(finalText,botLang);
 });
 });
 };
+  </script><script>
+translateText=function(text,from,to){
+let clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').trim();
+if(/[\u0600-\u06FF]/.test(clean))from='ar';
+if(from===to)return Promise.resolve(clean);
+return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl='+
+from+'&tl='+to+'&dt=t&q='+encodeURIComponent(clean))
+.then(r=>r.json())
+.then(function(d){
+let t='';
+d[0].forEach(function(part){if(part[0])t+=part[0]});
+return t.trim()?t:clean;
+})
+.catch(function(){return clean});
+};
   </script></html>
