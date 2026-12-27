@@ -3726,4 +3726,28 @@ btn.onclick=function(){joinVoice(rooms[i].id,rooms[i].title)};
 card.querySelector('button').after(btn);
 });
 },1000);
-</script></html>
+</script><script>
+let shareCard=document.createElement('div');
+shareCard.style.cssText='background:#fff;border-radius:18px;padding:18px;margin:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);text-align:center';
+shareCard.innerHTML=
+'<div style="font-size:34px">🤝</div>'+
+'<h3 style="margin:8px 0">ادعُ صاحبك يتعلم معاك</h3>'+
+'<p style="color:#888">كل ما الناس كترت، شركاء اللغة بقوا أكتر</p>'+
+'<button style="padding:13px 24px;font-size:16px" onclick="shareNexA()">📤 شارك NexA</button> '+
+'<button class="gray" style="padding:13px 24px;font-size:16px" onclick="shareWhats()">💬 واتساب</button>';
+wordCard.after(shareCard);
+
+let shareText='تعال اتعلم لغات مع ناس من كل العالم في NexA 🌍 اتكلم مع شركاء لغة، انشر، وصحح للناس: ';
+let shareUrl='https://osamaldeenhassanyahya-byte.github.io/NexA_learning_platform/exchange.html';
+window.shareNexA=async function(){
+if(navigator.share){
+try{await navigator.share({title:'NexA تبادل لغات',text:shareText,url:shareUrl})}catch(e){}
+}else{
+await navigator.clipboard.writeText(shareText+shareUrl);
+alert('✅ اتنسخ الرابط، الصقو وين ما عايز');
+}
+};
+window.shareWhats=function(){
+window.open('https://wa.me/?text='+encodeURIComponent(shareText+shareUrl),'_blank');
+};
+  </script></html>
