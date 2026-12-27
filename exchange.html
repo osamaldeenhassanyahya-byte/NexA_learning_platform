@@ -1763,4 +1763,74 @@ let s=new SpeechSynthesisUtterance(w);
 s.lang=/[\u0600-\u06FF]/.test(w)?'ar':'en-US';
 speechSynthesis.speak(s);
 };
+</script><script>
+let speakBtn=document.createElement('button');
+speakBtn.textContent='🎤 نطق';
+speakBtn.style.cssText='position:fixed;bottom:410px;left:16px;z-index:1500;padding:13px 18px;border:0;border-radius:999px;background:#0a4a3a;color:#fff;font-weight:bold;border:1px solid #19d3a2;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+document.body.appendChild(speakBtn);
+
+let speakSentences=[
+'Hello, how are you today?',
+'My name is Ahmed and I am from Sudan',
+'I want to learn English every day',
+'Where is the nearest market?',
+'Thank you very much for your help',
+'I love drinking coffee in the morning',
+'Can you speak slowly please?',
+'What time is it now?',
+'I am happy to meet you',
+'See you tomorrow, goodbye'
+];
+let speakIndex=0;
+
+let speakPage=document.createElement('div');
+speakPage.style.cssText='display:none;position:fixed;inset:0;z-index:2200;background:#03251f;color:#fff;padding:20px;box-sizing:border-box;overflow:auto';
+speakPage.innerHTML=`
+<button onclick="this.parentElement.style.display='none'" style="float:left;background:transparent;color:#fff;border:1px solid #12705a;border-radius:999px;padding:9px 16px">✕ إغلاق</button>
+<h2>🎤 تمرين النطق</h2>
+<p style="color:#9fe8d2">اسمع الجملة أول، وبعدين قولها بصوتك:</p>
+<div style="background:#06382d;border:2px solid #19d3a2;border-radius:26px;padding:28px 20px;text-align:center;margin:20px 0">
+<div id="speakSentence" style="font-size:26px;font-weight:bold;direction:ltr"></div>
+</div>
+<button id="speakListen" style="width:100%;padding:14px;border:1px solid #12705a;border-radius:16px;background:transparent;color:#fff;font-weight:bold">🔊 اسمع النطق الصح</button>
+<button id="speakRecord" style="width:100%;padding:17px;border:0;border-radius:16px;background:#e63946;color:#fff;font-weight:bold;font-size:17px;margin-top:12px">🎤 اضغط واتكلم</button>
+<div id="speakResult" style="margin-top:18px;text-align:center;font-size:18px"></div>
+<button id="speakNext" style="width:100%;padding:14px;border:0;border-radius:16px;background:#19d3a2;font-weight:bold;margin-top:16px">الجملة البعدها ›</button>`;
+document.body.appendChild(speakPage);
+
+function showSentence(){
+document.getElementById('speakSentence').textContent=speakSentences[speakIndex];
+document.getElementById('speakResult').innerHTML='';
+}
+speakBtn.onclick=function(){
+speakPage.style.display='block';showSentence();
+};
+document.getElementById('speakNext').onclick=function(){
+speakIndex=(speakIndex+1)%speakSentences.length;showSentence();
+};
+document.getElementById('speakListen').onclick=function(){
+let s=new SpeechSynthesisUtterance(speakSentences[speakIndex]);
+s.lang='en-US';s.rate=0.85;
+speechSynthesis.speak(s);
+};
+document.getElementById('speakRecord').onclick=function(){
+let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+let res=document.getElementById('speakResult');
+if(!Rec){res.textContent='المتصفح ده ما بيدعم التسجيل، جرّب كروم';return}
+let rec=new Rec();
+rec.lang='en-US';
+res.textContent='🎙️ بسمعك... اتكلم هسي';
+rec.onresult=function(e){
+let heard=e.results[0][0].transcript;
+let target=speakSentences[speakIndex].toLowerCase().replace(/[^a-z ]/g,'').split(' ');
+let said=heard.toLowerCase().replace(/[^a-z ]/g,'').split(' ');
+let ok=target.filter(function(w){return said.includes(w)}).length;
+let score=Math.round(ok/target.length*100);
+let emoji=score>=80?'🌟 ممتاز':score>=50?'👍 كويس، كمّل':'💪 جرّب تاني';
+res.innerHTML='سمعتك بتقول:<br><b style="direction:ltr;display:inline-block">'+heard+
+'</b><br><br><span style="font-size:30px;color:#37e6b8">'+score+'%</span><br>'+emoji;
+};
+rec.onerror=function(){res.textContent='ما سمعتك، قرّب من المايك وجرّب تاني'};
+rec.start();
+};
 </script></html>
