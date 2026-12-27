@@ -3409,4 +3409,49 @@ await ref.set({streak:streak,points:points,lastActiveDay:today},{merge:true});
 streakBar.innerHTML='🔥 سلسلة '+streak+' يوم &nbsp;·&nbsp; ⭐ '+points+' نقطة'+
 '<div style="font-size:13px;font-weight:normal;margin-top:5px">ارجع بكرة عشان سلسلتك ما تنقطع</div>';
 });
+  </script><script>
+let blockedUsers=JSON.parse(localStorage.getItem('nexa_blocked')||'[]');
+
+window.blockUser=async function(id,btn){
+if(!confirm('متأكد عايز تحظر الزول ده؟'))return;
+blockedUsers.push(id);
+localStorage.setItem('nexa_blocked',JSON.stringify(blockedUsers));
+let u=firebase.auth().currentUser;
+if(u)await firebase.firestore().collection('users').doc(u.uid)
+.set({blocked:firebase.firestore.FieldValue.arrayUnion(id)},{merge:true});
+btn.closest('.partner').style.display='none';
+alert('🚫 اتحظر، ما حيظهر ليك تاني');
+};
+
+window.reportUser=async function(id){
+let reason=prompt('سبب الإبلاغ شنو؟');
+if(!reason)return;
+let u=firebase.auth().currentUser;
+await firebase.firestore().collection('reports').add({
+reportedId:id,
+reporterId:u?u.uid:'',
+reason:reason,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+alert('✅ وصلنا بلاغك، شكراً ليك');
+};
+
+setInterval(function(){
+document.querySelectorAll('.partner').forEach(function(card){
+let chatBtn=[...card.querySelectorAll('button')]
+.find(function(b){return (b.getAttribute('onclick')||'').includes('openChat')});
+if(!chatBtn)return;
+let m=chatBtn.getAttribute('onclick').match(/openChat\('([^']+)'/);
+if(!m)return;
+if(blockedUsers.includes(m[1])){card.style.display='none';return}
+if(card.querySelector('.safetyBtns'))return;
+let row=document.createElement('div');
+row.className='safetyBtns';
+row.style.cssText='margin-top:8px;display:flex;gap:8px';
+row.innerHTML=
+'<button class="gray" style="padding:8px 14px;font-size:13px" onclick="blockUser(\''+m[1]+'\',this)">🚫 حظر</button>'+
+'<button class="gray" style="padding:8px 14px;font-size:13px" onclick="reportUser(\''+m[1]+'\')">⚠️ إبلاغ</button>';
+card.appendChild(row);
+});
+},1000);
   </script></html>
