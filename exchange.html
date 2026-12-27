@@ -2479,4 +2479,52 @@ botBubble(reply,false);
 playBotVoice(reply,botLang);
 });
 };
+                                    </script><script>
+let voicePlayer=new Audio();
+document.addEventListener('click',function(){
+voicePlayer.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+voicePlayer.play().catch(function(){});
+},{once:true});
+
+playBotVoice=function(text,lang){
+let clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF💡]/gu,'')
+.replace(/\s+/g,' ').trim();
+if(!clean)return;
+voicePlayer.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
+lang+'&q='+encodeURIComponent(clean.slice(0,180));
+voicePlayer.onended=function(){
+if(callActive)setTimeout(listenBot,400);
+};
+voicePlayer.onerror=function(){
+voicePlayer.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
+botLangs[lang].voice+'&q='+encodeURIComponent(clean.slice(0,180));
+voicePlayer.play().catch(function(){});
+};
+voicePlayer.play().catch(function(){});
+};
+
+askAI=async function(text){
+aiHistory.push({role:'user',content:text});
+let langName=botLangs[botLang].name;
+let messages=[{
+role:'system',
+content:'You are NexA, a friendly language tutor for a Sudanese learner. '+
+'Reply ONLY in '+langName+', never mix another language. '+
+'Use simple, correct, natural sentences. Maximum 3 short sentences. '+
+'Always ask one follow-up question to continue the chat. '+
+'If the user made a mistake, correct it briefly in '+langName+' starting with 💡. '+
+'Remember what the user told you and use their name if you know it.'
+}].concat(aiHistory.slice(-10));
+try{
+let r=await fetch('https://text.pollinations.ai/openai',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({model:'openai',temperature:0.6,messages:messages})
+});
+let d=await r.json();
+let reply=d.choices[0].message.content.trim();
+aiHistory.push({role:'assistant',content:reply});
+return reply;
+}catch(e){return null}
+};
                                     </script></html>
