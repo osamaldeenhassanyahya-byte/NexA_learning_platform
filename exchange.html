@@ -316,5 +316,38 @@ let h='';snap.forEach(d=>{let x=d.data();let body=x.type==='audio'?'<audio contr
 msgs.innerHTML=h||'ابدأ المحادثة، قول مرحبا 👋';msgs.scrollTop=msgs.scrollHeight;
 },e=>msgs.textContent='⚠️ '+e.message);
 };
-  </script></body>
+  </script><style>
+body{background:#f5f6f8!important;color:#222!important}
+header{background:#fff!important;color:#00b578!important;text-align:right!important;padding:16px!important;border-bottom:1px solid #eee;position:sticky;top:0;z-index:50}
+header h1{font-size:22px!important}header p{color:#888;margin:4px 0 0;font-size:13px}
+.card{background:transparent!important;margin:0!important;padding:14px!important}
+.card h2{font-size:18px}
+input,select{background:#fff;border:1px solid #e5e7eb!important;color:#222}
+button{background:#00b578;border-radius:999px!important}
+.purple{background:#00b578!important}.gray{background:#eef2f1!important;color:#333!important}
+.partner{display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);border-radius:18px!important;padding:14px!important}
+.partner::before{content:'👤';width:56px;height:56px;min-width:56px;border-radius:50%;background:linear-gradient(135deg,#00b578,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:26px}
+.partner p{color:#777;font-size:13px;margin:4px 0}
+.partner button{margin-right:auto;padding:9px 16px;font-size:14px}
+nav{background:#fff!important;border-top:1px solid #eee!important;box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+nav button{color:#999!important;font-size:12px}
+nav button.on{color:#00b578!important}
+#msgs{background:#f5f6f8;border-radius:16px}
+.bubble{box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.mine{background:#00b578!important;color:#fff}
+.theirs{background:#fff!important}
+#text{border-radius:999px!important}
+#auth{background:#fff!important;margin:14px!important;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+a{color:#00b578!important}
+</style>
+<script>
+let searchBar=document.createElement('div');
+searchBar.style.cssText='padding:12px 14px 0';
+searchBar.innerHTML='<input id="partnerSearch" placeholder="🔍 ابحث عن شريك..." style="border-radius:999px;background:#fff">';
+document.querySelector('header').after(searchBar);
+partnerSearch.oninput=function(){
+let q=this.value.trim();
+document.querySelectorAll('.partner').forEach(c=>{c.style.display=c.textContent.includes(q)?'flex':'none';});
+};
+</script></body>
 </html>
