@@ -1131,4 +1131,41 @@ if(snap.empty)feed.innerHTML='<p style="text-align:center">لسة ما في حا
 },function(e){alert('خطأ تحميل: '+e.message)});
 }catch(e){alert('خطأ: '+e.message)}
 }
+                               </script><script>
+let homeMoments=document.createElement('div');
+homeMoments.innerHTML=`
+<div style="display:flex;justify-content:space-between;align-items:center;margin:18px 14px 8px">
+<h3 style="margin:0;color:#fff">📸 حالات الشركاء</h3>
+<button id="seeAllMoments" style="background:transparent;border:0;color:#37e6b8;font-weight:bold">عرض الكل ←</button>
+</div>
+<div id="homeFeed" style="display:flex;gap:12px;overflow-x:auto;padding:6px 14px 16px"></div>`;
+
+function placeHomeMoments(){
+if(document.body.contains(homeMoments))return;
+document.querySelectorAll('h1,h2,h3').forEach(function(h){
+let t=h.textContent;
+if((t.includes('الرئيسية')||t.includes('مرحب')||t.includes('أهلاً')) && !document.body.contains(homeMoments)){
+h.parentElement.insertBefore(homeMoments,h.nextSibling);
+let b=document.getElementById('seeAllMoments');
+if(b)b.onclick=openMoments2;
+}
+});
+}
+placeHomeMoments(); setInterval(placeHomeMoments,800);
+
+firebase.firestore().collection('moments').orderBy('createdAt','desc').limit(15)
+.onSnapshot(function(snap){
+let feed=document.getElementById('homeFeed');
+if(!feed)return;
+feed.innerHTML='';
+snap.forEach(function(doc){
+let d=doc.data();
+let card=document.createElement('div');
+card.style.cssText='min-width:150px;max-width:150px;background:#06382d;border:1px solid #12705a;border-radius:20px;overflow:hidden;cursor:pointer';
+card.innerHTML='<img src="'+d.image+'" style="width:100%;height:170px;object-fit:cover"><div style="padding:10px"><b style="color:#fff;font-size:14px">'+(d.name||'مستخدم')+'</b><div style="color:#9fe8d2;font-size:13px;margin-top:4px">❤️ '+(d.likes||0)+'</div></div>';
+card.onclick=openMoments2;
+feed.appendChild(card);
+});
+if(snap.empty)feed.innerHTML='<p style="color:#9fe8d2">لسة ما في حالات 📸</p>';
+});
                                </script></html>
