@@ -2232,4 +2232,44 @@ speechSynthesis.speak(s);
 });
 });
 };
+  </script><script>
+translateText=function(text,from,to){
+let clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').trim();
+if(/[\u0600-\u06FF]/.test(clean))from='ar';
+if(from===to)return Promise.resolve(clean);
+return fetch('https://api.mymemory.translated.net/get?q='+
+encodeURIComponent(clean)+'&langpair='+from+'|'+to)
+.then(r=>r.json())
+.then(function(d){
+let t=d.responseData && d.responseData.translatedText;
+if(!t || t.toUpperCase().includes('INVALID') || t.toUpperCase().includes('QUERY LENGTH')){
+return clean;
+}
+return t;
+})
+.catch(function(){return clean});
+};
+
+sendBotText=function(text,silent){
+if(!silent)botBubble(text,true);
+translateText(text,botLang,'en').then(function(english){
+let reply=botReply2(english);
+translateText(reply,'en',botLang).then(function(translated){
+let finalText=translated && translated.trim()?translated:reply;
+botBubble(finalText,false);
+let s=new SpeechSynthesisUtterance(finalText);
+s.lang=botLangs[botLang].voice;
+s.rate=0.95;
+let match=speechSynthesis.getVoices().find(function(v){
+return v.lang && v.lang.startsWith(botLang);
+});
+if(match)s.voice=match;
+s.onend=function(){
+if(callActive)setTimeout(listenBot,400);
+};
+speechSynthesis.cancel();
+speechSynthesis.speak(s);
+});
+});
+};
   </script></html>
