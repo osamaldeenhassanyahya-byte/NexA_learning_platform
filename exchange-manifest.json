@@ -1,0 +1,11 @@
+{
+"name":"NexA تبادل اللغات",
+"short_name":"NexA لغات",
+"start_url":"exchange.html",
+"display":"standalone",
+"background_color":"#03251f",
+"theme_color":"#03251f",
+"icons":[
+{"src":"image_9bb690211c67.webp.webp","sizes":"512x512","type":"image/webp","purpose":"any"}
+]
+}
