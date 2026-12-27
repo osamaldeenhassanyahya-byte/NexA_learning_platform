@@ -1993,4 +1993,67 @@ setTimeout(function(){botBubble(botReply(text),false)},700);
 document.getElementById('botInput').addEventListener('keydown',function(e){
 if(e.key==='Enter')document.getElementById('botSend').click();
 });
+  </script><script>
+function findBtn(word){
+let found=null;
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.includes(word) && b.style.position==='fixed')found=b;
+});
+return found;
+}
+let oldBtns={
+challenge:findBtn('تحدي اليوم'),
+dict:findBtn('قاموس'),
+cards:findBtn('بطاقات'),
+speak:findBtn('نطق'),
+quiz:findBtn('اختبار')
+};
+Object.values(oldBtns).forEach(function(b){
+if(b)b.style.display='none';
+});
+
+let toolsBtn2=document.createElement('button');
+toolsBtn2.textContent='🧰 أدواتي';
+toolsBtn2.style.cssText='position:fixed;bottom:230px;left:16px;z-index:1600;padding:14px 20px;border:0;border-radius:999px;background:#19d3a2;color:#03251f;font-weight:bold;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+document.body.appendChild(toolsBtn2);
+
+let toolsMenu2=document.createElement('div');
+toolsMenu2.style.cssText='display:none;position:fixed;inset:0;z-index:2300;background:rgba(0,0,0,.65)';
+toolsMenu2.innerHTML=`
+<div style="position:absolute;bottom:0;left:0;right:0;background:#06382d;border-radius:28px 28px 0 0;padding:22px;box-sizing:border-box;max-height:85vh;overflow:auto">
+<div style="width:46px;height:5px;background:#12705a;border-radius:99px;margin:0 auto 18px"></div>
+<h3 style="color:#fff;margin:0 0 14px">🧰 أدوات التعلم</h3>
+<div id="toolsList2"></div>
+<button id="toolsClose2" style="width:100%;padding:14px;border:1px solid #12705a;border-radius:16px;background:transparent;color:#fff;font-weight:bold;margin-top:8px">إلغاء</button>
+</div>`;
+document.body.appendChild(toolsMenu2);
+
+function addTool(label,action){
+let b=document.createElement('button');
+b.textContent=label;
+b.style.cssText='width:100%;text-align:right;padding:16px;border:1px solid #12705a;border-radius:16px;background:#03251f;color:#fff;font-size:17px;font-weight:bold;margin:7px 0';
+b.onclick=function(){
+toolsMenu2.style.display='none';
+action();
+};
+document.getElementById('toolsList2').appendChild(b);
+}
+if(oldBtns.challenge)addTool('🔥 تحدي اليوم',function(){oldBtns.challenge.click()});
+if(oldBtns.dict)addTool('📖 القاموس والمترجم',function(){oldBtns.dict.click()});
+if(oldBtns.cards)addTool('🎴 بطاقات المراجعة',function(){oldBtns.cards.click()});
+if(oldBtns.speak)addTool('🎤 تمرين النطق',function(){oldBtns.speak.click()});
+if(oldBtns.quiz)addTool('🎯 اختبار الكلمات',function(){oldBtns.quiz.click()});
+if(typeof lessonsPage!=='undefined')addTool('📚 دروس قصيرة',function(){lessonsPage.style.display='block'});
+if(typeof botPage!=='undefined')addTool('🤖 محادثة تدريبية',function(){
+botPage.style.display='block';
+if(!botStarted){botStarted=true;botBubble('Hello! I am NexA 🤖 What is your name?',false)}
+});
+
+toolsBtn2.onclick=function(){toolsMenu2.style.display='block'};
+document.getElementById('toolsClose2').onclick=function(){
+toolsMenu2.style.display='none';
+};
+toolsMenu2.onclick=function(e){
+if(e.target===toolsMenu2)toolsMenu2.style.display='none';
+};
   </script></html>
