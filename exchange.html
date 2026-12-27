@@ -2767,4 +2767,52 @@ if(callActive)setTimeout(listenBot,400);
 await voicePlayer.play();
 }catch(e){}
 };
+</script><script>
+aiHistory=[];
+askAI=async function(text){
+let key=(localStorage.getItem('nexa_gemini_key')||'').trim();
+if(!key)return 'اضغط زر 🔑 المفتاح والصق مفتاح Groq أول';
+aiHistory.push({role:'user',content:text});
+let langName=botLangs[botLang].name;
+let messages=[{role:'system',content:
+'You are NexA, a friendly tutor for a Sudanese learner. Reply ONLY in '+langName+
+'. Simple correct sentences, maximum 3. Always ask one follow-up question. '+
+'Correct mistakes gently starting with 💡. Remember the conversation.'
+}].concat(aiHistory.slice(-12));
+try{
+let r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+method:'POST',
+headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+body:JSON.stringify({model:'llama-3.3-70b-versatile',temperature:0.5,max_tokens:200,messages:messages})
+});
+let d=await r.json();
+if(d.choices && d.choices[0].message){
+let reply=d.choices[0].message.content.trim();
+aiHistory.push({role:'assistant',content:reply});
+return reply;
+}
+aiHistory.pop();
+return '⚠️ '+(d.error?d.error.message:'خطأ، جرّب تاني');
+}catch(e){
+aiHistory.pop();
+return '⚠️ ما في اتصال، جرّب تاني';
+}
+};
+
+playBotVoice=function(text,lang){
+let clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF💡⏳⚠️*#]/gu,'').trim();
+if(!clean)return;
+speechSynthesis.cancel();
+let parts=clean.match(/[^.!؟?]+[.!؟?]?/g)||[clean];
+parts.forEach(function(part){
+let s=new SpeechSynthesisUtterance(part.trim());
+s.lang=botLangs[lang].voice;
+s.rate=0.95;
+let match=speechSynthesis.getVoices().find(function(v){
+return v.lang && v.lang.startsWith(lang);
+});
+if(match)s.voice=match;
+speechSynthesis.speak(s);
+});
+};
 </script></html>
