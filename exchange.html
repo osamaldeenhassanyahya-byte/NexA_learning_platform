@@ -613,5 +613,25 @@ if(!document.getElementById('roomBox')){clearInterval(timer);ref.delete();loadRo
 beat();
 },15000);
 };
+</script><script>
+let createRoomBox=document.createElement('div');
+createRoomBox.innerHTML='<input id="roomTitle" placeholder="عنوان غرفتك، مثلا: نتكلم فرنسي للمبتدئين 🇫🇷" style="width:100%;padding:14px;border:1px solid #e5e7eb;border-radius:16px;font-size:16px;box-sizing:border-box"><button id="createRoomBtn" style="width:100%;margin:8px 0 16px">➕ اعمل غرفتي</button><div id="customRooms"></div><h3>الغرف الرسمية</h3>';
+document.querySelector('#roomsPage .card p').after(createRoomBox);
+createRoomBtn.onclick=async function(){
+let u=firebase.auth().currentUser;if(!u){alert('سجّل دخولك أول');return;}
+if(!roomTitle.value.trim()){alert('اكتب عنوان للغرفة');return;}
+let ref=await firebase.firestore().collection('rooms').add({title:roomTitle.value.trim(),host:(myProfile&&myProfile.name)||'طالب NEXA',hostUid:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+roomTitle.value='';
+joinRoom('NEXA-Room-'+ref.id);
+};
+function loadCustomRooms(){
+firebase.firestore().collection('rooms').orderBy('createdAt','desc').limit(20).onSnapshot(snap=>{
+let h='';
+snap.forEach(d=>{let x=d.data();
+h+='<div class="partner"><div style="flex:1"><b>🎙️ '+esc(x.title)+'</b><p>المضيف: '+esc(x.host)+'</p></div><button onclick="joinRoom(\'NEXA-Room-'+d.id+'\')">دخول</button></div>';});
+customRooms.innerHTML=h||'<p style="color:#888">لسه ما في غرف من الناس، اعمل أول غرفة 👋</p>';
+});
+}
+setTimeout(loadCustomRooms,1500);
 </script></body>
 </html>
