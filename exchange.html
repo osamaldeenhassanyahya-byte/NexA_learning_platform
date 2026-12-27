@@ -3454,4 +3454,70 @@ row.innerHTML=
 card.appendChild(row);
 });
 },1000);
-  </script></html>
+  </script><script>
+let roomsPage=document.createElement('section');
+roomsPage.id='roomsPage';roomsPage.className='page';
+roomsPage.innerHTML='<div class="card"><h2>🎙️ غرف مباشرة</h2>'+
+'<div id="roomList"></div>'+
+'<div id="roomChat" style="display:none;margin-top:16px">'+
+'<h3 id="roomTitle"></h3>'+
+'<div id="roomMsgs" style="background:#f5f6f8;border-radius:16px;padding:12px;min-height:220px;max-height:360px;overflow:auto"></div>'+
+'<div style="display:flex;gap:8px;margin-top:10px">'+
+'<input id="roomText" placeholder="اكتب في الغرفة..." style="flex:1;padding:13px;border-radius:999px;border:1px solid #e5e7eb;background:#fff;color:#222">'+
+'<button onclick="sendRoomMsg()">إرسال</button></div></div></div>';
+document.querySelector('nav').before(roomsPage);
+
+let roomsBtn=document.createElement('button');
+roomsBtn.innerHTML='🎙️<br>غرف';
+roomsBtn.onclick=function(){show('roomsPage',this)};
+document.querySelector('nav').appendChild(roomsBtn);
+
+let rooms=[
+{id:'english',title:'🇬🇧 English Practice',desc:'اتكلم إنجليزي بس'},
+{id:'arabic',title:'🇸🇩 عربي سوداني',desc:'علّم الناس لهجتنا'},
+{id:'french',title:'🇫🇷 Français',desc:'ممارسة فرنسي'},
+{id:'free',title:'💬 كلام حر',desc:'أي موضوع يعجبك'}
+];
+document.getElementById('roomList').innerHTML=rooms.map(function(r){
+return '<div class="partner"><div style="flex:1"><b>'+r.title+'</b><p>'+r.desc+'</p></div>'+
+'<button onclick="joinRoom(\''+r.id+'\',\''+r.title+'\')">دخول</button></div>';
+}).join('');
+
+let currentRoom=null,roomUnsub=null;
+window.joinRoom=function(id,title){
+currentRoom=id;
+document.getElementById('roomChat').style.display='block';
+document.getElementById('roomTitle').textContent=title;
+if(roomUnsub)roomUnsub();
+roomUnsub=firebase.firestore().collection('rooms').doc(id)
+.collection('messages').orderBy('createdAt').limit(50)
+.onSnapshot(function(snap){
+let h='';
+snap.forEach(function(d){
+let x=d.data();
+h+='<p style="background:#fff;padding:10px 14px;border-radius:16px;margin:8px 0;color:#222">'+
+'<b style="color:#00b578">'+esc(x.name||'طالب')+':</b> '+esc(x.text)+'</p>';
+});
+let box=document.getElementById('roomMsgs');
+box.innerHTML=h||'الغرفة فاضية، قول أول كلمة 👋';
+box.scrollTop=box.scrollHeight;
+});
+};
+window.sendRoomMsg=async function(){
+let input=document.getElementById('roomText');
+let text=input.value.trim();
+if(!text||!currentRoom)return;
+let u=firebase.auth().currentUser;
+if(!u){alert('سجّل دخولك أول');return}
+input.value='';
+await firebase.firestore().collection('rooms').doc(currentRoom)
+.collection('messages').add({
+text:text,uid:u.uid,
+name:(myProfile&&myProfile.name)||'طالب NexA',
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+};
+document.getElementById('roomText').addEventListener('keydown',function(e){
+if(e.key==='Enter')sendRoomMsg();
+});
+                                      </script></html>
