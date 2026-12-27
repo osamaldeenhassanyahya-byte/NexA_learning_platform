@@ -208,5 +208,113 @@ let h='';snap.forEach(d=>{let x=d.data();let body=x.type==='audio'?'<audio contr
 msgs.innerHTML=h||'ابدأ المحادثة، قول مرحبا 👋';msgs.scrollTop=msgs.scrollHeight;
 },e=>msgs.textContent='⚠️ '+e.message);
 };
+  </script><script>
+let tools=document.createElement('div');
+tools.style.cssText='display:flex;gap:8px;margin:10px 0';
+tools.innerHTML='<button class="gray" id="fixBtn" style="flex:1">✏️ صحّح</button><button class="gray" id="trBtn" style="flex:1">🌐 ترجم</button><button id="recBtn" style="flex:1;background:#dc2626">🎤 سجّل</button>';
+document.querySelector('#chatPage .row').before(tools);
+let fixNote=document.createElement('p');tools.after(fixNote);
+fixBtn.onclick=async()=>{
+if(!text.value.trim())return;fixNote.textContent='جاري التصحيح...';
+try{
+let r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'text='+encodeURIComponent(text.value)+'&language=en-US'});
+let j=await r.json();let fixed=text.value,off=0;
+j.matches.forEach(m=>{if(m.replacements[0]){fixed=fixed.slice(0,m.offset+off)+m.replacements[0].value+fixed.slice(m.offset+m.length+off);off+=m.replacements[0].value.length-m.length;}});
+fixNote.innerHTML=j.matches.length?'✏️ الصح: <b>'+esc(fixed)+'</b> <button class="purple" onclick="text.value=\''+esc(fixed).replace(/'/g,"\\'")+'\'">استخدمها</button>':'✅ جملتك صحيحة';
+}catch(e){fixNote.textContent='⚠️ '+e.message;}
+};
+trBtn.onclick=async()=>{
+if(!text.value.trim())return;fixNote.textContent='جاري الترجمة...';
+let ar=/[\u0600-\u06FF]/.test(text.value);
+try{
+let r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.value)+'&langpair='+(ar?'ar|en':'en|ar'));
+let j=await r.json();fixNote.innerHTML='🌐 '+esc(j.responseData.translatedText);
+}catch(e){fixNote.textContent='⚠️ '+e.message;}
+};
+let recorder=null,chunks=[];
+recBtn.onclick=async()=>{
+if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+if(!chatId){alert('افتح محادثة مع شريك أول');return;}
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+recorder=new MediaRecorder(stream);chunks=[];
+recorder.ondataavailable=e=>chunks.push(e.data);
+recorder.onstop=async()=>{
+stream.getTracks().forEach(t=>t.stop());recBtn.textContent='🎤 سجّل';
+let blob=new Blob(chunks,{type:'audio/webm'});
+if(blob.size>700000){alert('الرسالة طويلة، سجّل أقل من دقيقة');return;}
+let reader=new FileReader();
+reader.onload=async()=>{await firebase.firestore().collection('chats').doc(chatId).collection('messages').add({text:reader.result,type:'audio',from:firebase.auth().currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});};
+reader.readAsDataURL(blob);
+};
+recorder.start();recBtn.textContent='⏹️ وقّف وارسل';
+}catch(e){alert('⚠️ المايك ما اشتغل، جرّب من كروم: '+e.message);}
+};
+let oldOpenChat=openChat;
+openChat=function(otherUid,otherName){
+let u=firebase.auth().currentUser;if(!u){alert('سجّل دخولك أول');return;}
+chatId=[u.uid,otherUid].sort().join('_');
+chatTitle.textContent='💬 '+otherName;
+show('chatPage',document.querySelectorAll('nav button')[1]);
+if(unsub)unsub();
+unsub=firebase.firestore().collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(snap=>{
+let h='';snap.forEach(d=>{let x=d.data();let body=x.type==='audio'?'<audio controls src="'+x.text+'" style="max-width:220px"></audio>':esc(x.text);h+='<div class="bubble '+(x.from===u.uid?'mine':'theirs')+'">'+body+'</div>';});
+msgs.innerHTML=h||'ابدأ المحادثة، قول مرحبا 👋';msgs.scrollTop=msgs.scrollHeight;
+},e=>msgs.textContent='⚠️ '+e.message);
+};
+  </script><script>
+let tools=document.createElement('div');
+tools.style.cssText='display:flex;gap:8px;margin:10px 0';
+tools.innerHTML='<button class="gray" id="fixBtn" style="flex:1">✏️ صحّح</button><button class="gray" id="trBtn" style="flex:1">🌐 ترجم</button><button id="recBtn" style="flex:1;background:#dc2626">🎤 سجّل</button>';
+document.querySelector('#chatPage .row').before(tools);
+let fixNote=document.createElement('p');tools.after(fixNote);
+fixBtn.onclick=async()=>{
+if(!text.value.trim())return;fixNote.textContent='جاري التصحيح...';
+try{
+let r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'text='+encodeURIComponent(text.value)+'&language=en-US'});
+let j=await r.json();let fixed=text.value,off=0;
+j.matches.forEach(m=>{if(m.replacements[0]){fixed=fixed.slice(0,m.offset+off)+m.replacements[0].value+fixed.slice(m.offset+m.length+off);off+=m.replacements[0].value.length-m.length;}});
+fixNote.innerHTML=j.matches.length?'✏️ الصح: <b>'+esc(fixed)+'</b> <button class="purple" onclick="text.value=\''+esc(fixed).replace(/'/g,"\\'")+'\'">استخدمها</button>':'✅ جملتك صحيحة';
+}catch(e){fixNote.textContent='⚠️ '+e.message;}
+};
+trBtn.onclick=async()=>{
+if(!text.value.trim())return;fixNote.textContent='جاري الترجمة...';
+let ar=/[\u0600-\u06FF]/.test(text.value);
+try{
+let r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.value)+'&langpair='+(ar?'ar|en':'en|ar'));
+let j=await r.json();fixNote.innerHTML='🌐 '+esc(j.responseData.translatedText);
+}catch(e){fixNote.textContent='⚠️ '+e.message;}
+};
+let recorder=null,chunks=[];
+recBtn.onclick=async()=>{
+if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+if(!chatId){alert('افتح محادثة مع شريك أول');return;}
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+recorder=new MediaRecorder(stream);chunks=[];
+recorder.ondataavailable=e=>chunks.push(e.data);
+recorder.onstop=async()=>{
+stream.getTracks().forEach(t=>t.stop());recBtn.textContent='🎤 سجّل';
+let blob=new Blob(chunks,{type:'audio/webm'});
+if(blob.size>700000){alert('الرسالة طويلة، سجّل أقل من دقيقة');return;}
+let reader=new FileReader();
+reader.onload=async()=>{await firebase.firestore().collection('chats').doc(chatId).collection('messages').add({text:reader.result,type:'audio',from:firebase.auth().currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});};
+reader.readAsDataURL(blob);
+};
+recorder.start();recBtn.textContent='⏹️ وقّف وارسل';
+}catch(e){alert('⚠️ المايك ما اشتغل، جرّب من كروم: '+e.message);}
+};
+let oldOpenChat=openChat;
+openChat=function(otherUid,otherName){
+let u=firebase.auth().currentUser;if(!u){alert('سجّل دخولك أول');return;}
+chatId=[u.uid,otherUid].sort().join('_');
+chatTitle.textContent='💬 '+otherName;
+show('chatPage',document.querySelectorAll('nav button')[1]);
+if(unsub)unsub();
+unsub=firebase.firestore().collection('chats').doc(chatId).collection('messages').orderBy('createdAt').onSnapshot(snap=>{
+let h='';snap.forEach(d=>{let x=d.data();let body=x.type==='audio'?'<audio controls src="'+x.text+'" style="max-width:220px"></audio>':esc(x.text);h+='<div class="bubble '+(x.from===u.uid?'mine':'theirs')+'">'+body+'</div>';});
+msgs.innerHTML=h||'ابدأ المحادثة، قول مرحبا 👋';msgs.scrollTop=msgs.scrollHeight;
+},e=>msgs.textContent='⚠️ '+e.message);
+};
   </script></body>
 </html>
