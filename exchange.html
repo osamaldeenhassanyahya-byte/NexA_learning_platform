@@ -1030,4 +1030,25 @@ b.parentElement.insertBefore(profileBtn,b.nextSibling);
 });
 }
 fixProfileBtn(); setInterval(fixProfileBtn,800);
+                               </script><script>
+let myMomentBtn=document.createElement('button');
+myMomentBtn.textContent='📸 حالاتي — انشر صورة';
+myMomentBtn.style.cssText='display:block;width:85%;margin:16px auto;padding:16px;border:0;border-radius:999px;background:linear-gradient(90deg,#19d3a2,#37e6b8);color:#03251f;font-weight:bold;font-size:17px;position:relative;z-index:50';
+myMomentBtn.onclick=function(){
+if(typeof mPage!=='undefined'){mPage.style.display='block';loadMoments();}
+else alert('كود الحالات الأساسي ما محفوظ في الملف');
+};
+function placeMomentBtn(){
+let best=null;
+document.querySelectorAll('button,a,div,span').forEach(function(e){
+let t=e.textContent.trim();
+if(t.includes('تعديل البروفايل') && t.length<30){
+if(!best || t.length<best.textContent.trim().length) best=e;
+}
+});
+if(best && myMomentBtn.previousElementSibling!==best){
+best.parentElement.insertBefore(myMomentBtn,best.nextSibling);
+}
+}
+placeMomentBtn(); setInterval(placeMomentBtn,700);
                                </script></html>
