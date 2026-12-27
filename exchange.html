@@ -1833,4 +1833,50 @@ res.innerHTML='سمعتك بتقول:<br><b style="direction:ltr;display:inline-
 rec.onerror=function(){res.textContent='ما سمعتك، قرّب من المايك وجرّب تاني'};
 rec.start();
 };
-</script></html>
+</script><script>
+let toolButtons=[challengeBtn,dictBtn,cardsBtn,speakBtn,quizBtn];
+toolButtons.forEach(function(b){b.style.display='none'});
+
+let toolsBtn=document.createElement('button');
+toolsBtn.textContent='🧰 أدواتي';
+toolsBtn.style.cssText='position:fixed;bottom:230px;left:16px;z-index:1600;padding:14px 20px;border:0;border-radius:999px;background:#19d3a2;color:#03251f;font-weight:bold;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+document.body.appendChild(toolsBtn);
+
+let toolsMenu=document.createElement('div');
+toolsMenu.style.cssText='display:none;position:fixed;inset:0;z-index:2300;background:rgba(0,0,0,.65)';
+toolsMenu.innerHTML=`
+<div style="position:absolute;bottom:0;left:0;right:0;background:#06382d;border-radius:28px 28px 0 0;padding:22px;box-sizing:border-box">
+<div style="width:46px;height:5px;background:#12705a;border-radius:99px;margin:0 auto 18px"></div>
+<h3 style="color:#fff;margin:0 0 14px">🧰 أدوات التعلم</h3>
+<div id="toolsList"></div>
+<button id="toolsClose" style="width:100%;padding:14px;border:1px solid #12705a;border-radius:16px;background:transparent;color:#fff;font-weight:bold;margin-top:8px">إلغاء</button>
+</div>`;
+document.body.appendChild(toolsMenu);
+
+let toolsItems=[
+{label:'🔥 تحدي اليوم',btn:challengeBtn},
+{label:'📖 القاموس والمترجم',btn:dictBtn},
+{label:'🎴 بطاقات المراجعة',btn:cardsBtn},
+{label:'🎤 تمرين النطق',btn:speakBtn},
+{label:'🎯 اختبار الكلمات',btn:quizBtn}
+];
+let toolsList=document.getElementById('toolsList');
+toolsItems.forEach(function(item){
+let b=document.createElement('button');
+b.textContent=item.label;
+b.style.cssText='width:100%;text-align:right;padding:16px;border:1px solid #12705a;border-radius:16px;background:#03251f;color:#fff;font-size:17px;font-weight:bold;margin:7px 0';
+b.onclick=function(){
+toolsMenu.style.display='none';
+item.btn.click();
+};
+toolsList.appendChild(b);
+});
+
+toolsBtn.onclick=function(){toolsMenu.style.display='block'};
+document.getElementById('toolsClose').onclick=function(){
+toolsMenu.style.display='none';
+};
+toolsMenu.onclick=function(e){
+if(e.target===toolsMenu)toolsMenu.style.display='none';
+};
+  </script></html>
