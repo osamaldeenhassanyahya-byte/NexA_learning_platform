@@ -974,4 +974,22 @@ e.style.cssText='display:flex;flex-direction:column;align-items:center;gap:3px;w
 });
 }
 fixDesign(); setInterval(fixDesign,800);
+                               </script><script>
+let viewBtn=document.createElement('button');
+viewBtn.textContent='📸 حالات الشركاء — شوف صور الناس';
+viewBtn.style.cssText='display:block;width:calc(100% - 24px);margin:14px auto;padding:15px;border:1px solid #19d3a2;border-radius:18px;background:rgba(25,211,162,.12);color:#37e6b8;font-weight:bold;font-size:16px';
+viewBtn.onclick=function(){
+mPage.style.display='block';
+loadMoments();
+};
+
+function putInPartners(){
+if(document.body.contains(viewBtn)) return;
+document.querySelectorAll('h1,h2,h3').forEach(function(h){
+if(h.textContent.includes('شركاء') && !document.body.contains(viewBtn)){
+h.parentElement.insertBefore(viewBtn,h.nextSibling);
+}
+});
+}
+putInPartners(); setInterval(putInPartners,800);
                                </script></html>
