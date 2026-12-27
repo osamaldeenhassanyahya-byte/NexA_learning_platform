@@ -411,5 +411,19 @@ chatListBox.innerHTML=h||'لسه ما عندك محادثات، ابدأ من ص
 },e=>chatListBox.textContent='⚠️ '+e.message);
 }
 setTimeout(loadChatList,2000);
+                 </script><script>
+loadChatList=function(){
+let u=firebase.auth().currentUser;if(!u)return;
+firebase.firestore().collection('chats').where('participants','array-contains',u.uid).onSnapshot(snap=>{
+let arr=[];
+snap.forEach(d=>arr.push(d.data()));
+arr.sort((a,b)=>((b.updatedAt&&b.updatedAt.seconds)||0)-((a.updatedAt&&a.updatedAt.seconds)||0));
+let h='';
+arr.forEach(x=>{let other=x.participants.find(p=>p!==u.uid);let otherName=(x.names&&x.names[other])||'شريك';
+h+='<div class="partner" onclick="openChat(\''+other+'\',\''+esc(otherName)+'\')" style="cursor:pointer"><div style="flex:1"><b>'+esc(otherName)+'</b><p>'+esc(x.lastMessage||'')+'</p></div></div>';});
+chatListBox.innerHTML=h||'لسه ما عندك محادثات، ابدأ من صفحة الشركاء 🌍';
+},e=>chatListBox.textContent='⚠️ '+e.message);
+};
+setTimeout(loadChatList,2500);
                  </script></body>
 </html>
