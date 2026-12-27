@@ -3664,4 +3664,29 @@ btn.onclick=function(){voiceType(pair[0])};
 input.after(btn);
 });
 },1000);
-  </script></html>
+  </script><style>
+body.dark{background:#111827!important;color:#f9fafb}
+body.dark .card,body.dark .partner,body.dark nav{background:#1f2937!important;color:#f9fafb!important}
+body.dark p{color:#d1d5db!important}
+body.dark input,body.dark textarea{background:#374151!important;color:#fff!important;border-color:#4b5563!important}
+body.dark input::placeholder{color:#9ca3af!important}
+body.dark button.gray{background:#374151!important;color:#fff!important}
+body.dark h2,body.dark h3,body.dark b{color:#f9fafb}
+body.dark #msgs,body.dark #roomMsgs,body.dark #botMsgs{background:#111827!important}
+body.dark .bubble.theirs{background:#374151!important;color:#fff!important}
+</style>
+<script>
+let darkBtn=document.createElement('button');
+darkBtn.innerHTML='🌙<br>ليلي';
+darkBtn.onclick=function(){
+document.body.classList.toggle('dark');
+let on=document.body.classList.contains('dark');
+localStorage.setItem('nexa_dark',on?'1':'0');
+darkBtn.innerHTML=on?'☀️<br>نهاري':'🌙<br>ليلي';
+};
+document.querySelector('nav').appendChild(darkBtn);
+if(localStorage.getItem('nexa_dark')==='1'){
+document.body.classList.add('dark');
+darkBtn.innerHTML='☀️<br>نهاري';
+}
+</script></html>
