@@ -1019,4 +1019,15 @@ if(b.textContent.includes('تسجيل الخروج')) target=b.parentElement;
 if(target) target.appendChild(profileBtn);
 }
 putInProfile(); setInterval(putInProfile,800);
+                               </script><script>
+function fixProfileBtn(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.includes('تعديل البروفايل')){
+if(profileBtn.previousElementSibling!==b){
+b.parentElement.insertBefore(profileBtn,b.nextSibling);
+}
+}
+});
+}
+fixProfileBtn(); setInterval(fixProfileBtn,800);
                                </script></html>
