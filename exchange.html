@@ -389,5 +389,27 @@ feed.innerHTML=h||'لسه ما في منشورات، كن أول زول ينشر
 },e=>feed.textContent='⚠️ '+e.message);
 }
 setTimeout(loadFeed,1500);
-</script></body>
+</script><script>
+let chatList=document.createElement('div');
+chatList.innerHTML='<h3>محادثاتي</h3><div id="chatListBox">لسه ما عندك محادثات</div><hr style="border:1px solid #eee;margin:16px 0">';
+document.querySelector('#chatPage .card').prepend(chatList);
+let oldSend=send;
+send=async function(){
+let t=text.value.trim();if(!t||!chatId)return;
+await oldSend();
+let u=firebase.auth().currentUser;
+let other=chatId.split('_').find(x=>x!==u.uid);
+await firebase.firestore().collection('chats').doc(chatId).set({participants:[u.uid,other],names:{[u.uid]:(myProfile&&myProfile.name)||'طالب NEXA',[other]:chatTitle.textContent.replace('💬 ','')},lastMessage:t,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+};
+function loadChatList(){
+let u=firebase.auth().currentUser;if(!u)return;
+firebase.firestore().collection('chats').where('participants','array-contains',u.uid).orderBy('updatedAt','desc').onSnapshot(snap=>{
+let h='';
+snap.forEach(d=>{let x=d.data();let other=x.participants.find(p=>p!==u.uid);let otherName=(x.names&&x.names[other])||'شريك';
+h+='<div class="partner" onclick="openChat(\''+other+'\',\''+esc(otherName)+'\')" style="cursor:pointer"><div style="flex:1"><b>'+esc(otherName)+'</b><p>'+esc(x.lastMessage||'')+'</p></div></div>';});
+chatListBox.innerHTML=h||'لسه ما عندك محادثات، ابدأ من صفحة الشركاء 🌍';
+},e=>chatListBox.textContent='⚠️ '+e.message);
+}
+setTimeout(loadChatList,2000);
+                 </script></body>
 </html>
