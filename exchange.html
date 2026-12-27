@@ -584,5 +584,34 @@ document.body.appendChild(box);
 };
 let roomsNavBtn=[...document.querySelectorAll('nav button')].find(b=>b.textContent.includes('الغرف'));
 if(roomsNavBtn)roomsNavBtn.onclick=function(){show('roomsPage',this);};
-  </script></body>
+  </script><style>#roomsList .partner::before{display:none}</style>
+<script>
+document.querySelectorAll('#roomsList .partner p').forEach((p,i)=>{
+let roomsIds=['NEXA-French-Room','NEXA-English-Room','NEXA-Arabic-Room','NEXA-Spanish-Room','NEXA-General-Room'];
+p.innerHTML+=' <b id="count-'+roomsIds[i]+'" style="color:#00b578">• 0 جوة هسي</b>';
+});
+async function loadRoomCounts(){
+let since=new Date(Date.now()-40000);
+let snap=await firebase.firestore().collection('roomPresence').where('lastSeen','>',since).get();
+let counts={};
+snap.forEach(d=>{let r=d.data().room;counts[r]=(counts[r]||0)+1;});
+['NEXA-French-Room','NEXA-English-Room','NEXA-Arabic-Room','NEXA-Spanish-Room','NEXA-General-Room'].forEach(r=>{
+let el=document.getElementById('count-'+r);
+if(el)el.textContent='• '+(counts[r]||0)+' جوة هسي';
+});
+}
+setInterval(loadRoomCounts,15000);setTimeout(loadRoomCounts,3000);
+let prevJoinRoom=window.joinRoom;
+window.joinRoom=function(room){
+prevJoinRoom(room);
+let u=firebase.auth().currentUser;if(!u)return;
+let ref=firebase.firestore().collection('roomPresence').doc(u.uid);
+let beat=function(){ref.set({room:room,name:(myProfile&&myProfile.name)||'طالب NEXA',lastSeen:firebase.firestore.FieldValue.serverTimestamp()});};
+beat();
+let timer=setInterval(function(){
+if(!document.getElementById('roomBox')){clearInterval(timer);ref.delete();loadRoomCounts();return;}
+beat();
+},15000);
+};
+</script></body>
 </html>
