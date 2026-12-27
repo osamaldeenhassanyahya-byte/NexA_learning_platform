@@ -992,4 +992,31 @@ h.parentElement.insertBefore(viewBtn,h.nextSibling);
 });
 }
 putInPartners(); setInterval(putInPartners,800);
+                               </script><script>
+mBtn.style.display='none';
+
+let profileBtn=document.createElement('button');
+profileBtn.textContent='📸 حالاتي — انشر صورة';
+profileBtn.style.cssText='width:100%;margin:16px 0;padding:16px;border:0;border-radius:18px;background:linear-gradient(90deg,#19d3a2,#37e6b8);color:#03251f;font-weight:bold;font-size:17px';
+profileBtn.onclick=function(){
+mPage.style.display='block';
+loadMoments();
+};
+
+function putInProfile(){
+if(document.body.contains(profileBtn)) return;
+let target=null;
+document.querySelectorAll('h1,h2,h3').forEach(function(h){
+if(h.textContent.includes('بروفايل')||h.textContent.includes('الملف الشخصي')){
+target=h.parentElement;
+}
+});
+if(!target){
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.includes('تسجيل الخروج')) target=b.parentElement;
+});
+}
+if(target) target.appendChild(profileBtn);
+}
+putInProfile(); setInterval(putInProfile,800);
                                </script></html>
