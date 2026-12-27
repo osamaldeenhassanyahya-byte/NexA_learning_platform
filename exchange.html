@@ -3316,4 +3316,38 @@ return '<div class="partner">'+
 }).join('')||'ما لقينا زول مطابق 🔍';
 };
 document.getElementById('discoverSearch').oninput=renderDiscover;
+  </script><script>
+let oldObFinish=obFinish;
+obFinish=async function(){
+localStorage.setItem('nexa_onboarded','1');
+localStorage.setItem('nexa_profile',JSON.stringify(obData));
+try{await oldObFinish()}catch(e){ob.style.display='none'}
+};
+window.skipOnboard=function(){
+localStorage.setItem('nexa_onboarded','1');
+ob.style.display='none';
+};
+let savedProfile=localStorage.getItem('nexa_profile');
+if(savedProfile){
+try{
+let p=JSON.parse(savedProfile);
+myProfile=Object.assign(myProfile||{},p);
+obData=Object.assign(obData,p);
+}catch(e){}
+}
+setInterval(function(){
+if(localStorage.getItem('nexa_onboarded')==='1'&&ob.style.display==='block'&&obStep===0&&!window.editingProfile){
+ob.style.display='none';
+}
+let onboardBox=ob.querySelector('div');
+if(ob.style.display==='block'&&onboardBox&&!document.getElementById('skipOb')){
+let skip=document.createElement('button');
+skip.id='skipOb';
+skip.className='gray';
+skip.textContent='تخطي هسي';
+skip.style.cssText='width:100%;margin-top:12px;padding:13px';
+skip.onclick=skipOnboard;
+onboardBox.appendChild(skip);
+}
+},500);
   </script></html>
