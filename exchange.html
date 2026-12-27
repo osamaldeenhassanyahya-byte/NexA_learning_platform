@@ -1357,4 +1357,26 @@ document.getElementById('mCopy').onclick=function(){
 navigator.clipboard.writeText(selectedMsg);
 document.getElementById('menuResult').textContent='✅ اتنسخت';
 };
+  </script><script>
+let mf=document.createElement('link');
+mf.rel='manifest'; mf.href='exchange-manifest.json';
+document.head.appendChild(mf);
+let tc=document.createElement('meta');
+tc.name='theme-color'; tc.content='#03251f';
+document.head.appendChild(tc);
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('sw.js');
+}
+let installBtn=document.createElement('button');
+installBtn.textContent='📲 ثبّت NexA لغات في تلفونك';
+installBtn.style.cssText='display:none;position:fixed;top:14px;left:14px;z-index:4000;padding:13px 18px;border:0;border-radius:999px;background:#19d3a2;font-weight:bold;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+document.body.appendChild(installBtn);
+let deferred=null;
+window.addEventListener('beforeinstallprompt',function(e){
+e.preventDefault(); deferred=e;
+installBtn.style.display='block';
+});
+installBtn.onclick=function(){
+if(deferred){deferred.prompt();}
+};
   </script></html>
