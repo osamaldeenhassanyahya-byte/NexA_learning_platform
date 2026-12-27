@@ -3262,4 +3262,58 @@ renderNotifs();
 });
 });
 });
+  </script><script>
+let discoverPage=document.createElement('section');
+discoverPage.id='discoverPage';discoverPage.className='page';
+discoverPage.innerHTML='<div class="card"><h2>🔍 اكتشف ناس</h2>'+
+'<input id="discoverSearch" placeholder="ابحث بالاسم أو الدولة أو اللغة..." '+
+'style="width:100%;padding:14px;border-radius:999px;border:1px solid #e5e7eb;background:#fff;color:#222;margin-bottom:10px">'+
+'<div style="margin-bottom:12px">'+
+'<button class="gray" onclick="discoverFilter=\'all\';renderDiscover()">الكل</button> '+
+'<button class="gray" onclick="discoverFilter=\'online\';renderDiscover()">🟢 متصلين</button> '+
+'<button class="gray" onclick="discoverFilter=\'match\';renderDiscover()">🤝 مناسبين لي</button>'+
+'</div><div id="discoverList">جاري التحميل...</div></div>';
+document.querySelector('nav').before(discoverPage);
+
+let discoverBtn=document.createElement('button');
+discoverBtn.innerHTML='🔍<br>اكتشف';
+discoverBtn.onclick=function(){show('discoverPage',this);loadDiscover()};
+document.querySelector('nav').appendChild(discoverBtn);
+
+let discoverUsers=[],discoverFilter='all';
+async function loadDiscover(){
+let snap=await firebase.firestore().collection('users').limit(100).get();
+discoverUsers=[];
+let u=firebase.auth().currentUser;
+snap.forEach(function(d){
+if(u&&d.id===u.uid)return;
+discoverUsers.push({id:d.id,data:d.data()});
+});
+renderDiscover();
+}
+window.renderDiscover=function(){
+let q=(document.getElementById('discoverSearch').value||'').trim().toLowerCase();
+let me=myProfile||{};
+let list=discoverUsers.filter(function(item){
+let x=item.data;
+let online=x.online&&Date.now()-(x.lastSeen||0)<180000;
+if(discoverFilter==='online'&&!online)return false;
+if(discoverFilter==='match'&&!(x.native===me.target&&x.target===me.native))return false;
+let hay=((x.name||'')+' '+(x.country||'')+' '+(x.native||'')+' '+(x.target||'')).toLowerCase();
+return !q||hay.includes(q);
+});
+document.getElementById('discoverList').innerHTML=list.map(function(item){
+let x=item.data;
+let online=x.online&&Date.now()-(x.lastSeen||0)<180000;
+return '<div class="partner">'+
+(x.photo?'<img src="'+x.photo+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover">':'')+
+'<div style="flex:1"><b>'+esc(x.name||'طالب NexA')+'</b> '+
+(online?'<span style="color:#00b578">🟢</span>':'')+
+'<p>🌍 '+(x.country||'—')+' · 🗣️ '+(x.native||'—')+' ← 🎯 '+(x.target||'—')+'</p>'+
+'<p>'+((x.interests||[]).join(' '))+'</p></div>'+
+'<div><button onclick="openChat(\''+item.id+'\',\''+esc(x.name||'')+'\')">💬</button>'+
+'<button class="gray" style="margin-top:6px" onclick="followUser(\''+item.id+'\',this)">➕ تابع</button></div></div>';
+}).join('')||'ما لقينا زول مطابق 🔍';
+};
+document.getElementById('discoverSearch').oninput=renderDiscover;
   </script></html>
