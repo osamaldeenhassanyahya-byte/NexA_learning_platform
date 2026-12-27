@@ -2090,4 +2090,121 @@ setTimeout(function(){botBubble(botReply2(text),false)},700);
 botIn.addEventListener('keydown',function(e){
 if(e.key==='Enter')sendBtn.click();
 });
+  </script><script>
+let botLangs={
+'en':{name:'English 🇬🇧',voice:'en-US'},
+'ar':{name:'العربية 🇸🇩',voice:'ar-SA'},
+'fr':{name:'Français 🇫🇷',voice:'fr-FR'},
+'es':{name:'Español 🇪🇸',voice:'es-ES'},
+'tr':{name:'Türkçe 🇹🇷',voice:'tr-TR'},
+'de':{name:'Deutsch 🇩🇪',voice:'de-DE'},
+'it':{name:'Italiano 🇮🇹',voice:'it-IT'},
+'pt':{name:'Português 🇵🇹',voice:'pt-PT'},
+'ru':{name:'Русский 🇷🇺',voice:'ru-RU'},
+'zh':{name:'中文 🇨🇳',voice:'zh-CN'},
+'ja':{name:'日本語 🇯🇵',voice:'ja-JP'},
+'ko':{name:'한국어 🇰🇷',voice:'ko-KR'},
+'hi':{name:'हिन्दी 🇮🇳',voice:'hi-IN'},
+'ur':{name:'اردو 🇵🇰',voice:'ur-PK'}
+};
+let botLang='en';
+let callActive=false;
+
+let langBar=document.createElement('div');
+langBar.style.cssText='display:flex;gap:9px;margin:14px 0;flex-wrap:wrap';
+langBar.innerHTML=`
+<select id="botLangSel" style="flex:1;min-width:140px;padding:13px;border-radius:14px;border:1px solid #12705a;background:#06382d;color:#fff;font-weight:bold"></select>
+<button id="botVoiceBtn" style="padding:13px 16px;border:0;border-radius:14px;background:#0a4a3a;color:#fff;font-weight:bold;border:1px solid #19d3a2">🎤 صوتية</button>
+<button id="botCallBtn" style="padding:13px 16px;border:0;border-radius:14px;background:#19d3a2;font-weight:bold">📞 مكالمة</button>`;
+let botChatEl=document.getElementById('botChat');
+botChatEl.parentElement.insertBefore(langBar,botChatEl);
+
+let langSel=document.getElementById('botLangSel');
+Object.keys(botLangs).forEach(function(code){
+let o=document.createElement('option');
+o.value=code;o.textContent=botLangs[code].name;
+langSel.appendChild(o);
+});
+langSel.onchange=function(){
+botLang=langSel.value;
+botSpeak('Hello! Let us talk.');
+sendBotText('Hello',true);
+};
+
+function translateText(text,from,to){
+if(from===to)return Promise.resolve(text);
+return fetch('https://api.mymemory.translated.net/get?q='+
+encodeURIComponent(text)+'&langpair='+from+'|'+to)
+.then(r=>r.json())
+.then(d=>d.responseData.translatedText)
+.catch(function(){return text});
+}
+
+function botSpeak(englishText){
+translateText(englishText,'en',botLang).then(function(translated){
+let s=new SpeechSynthesisUtterance(translated);
+s.lang=botLangs[botLang].voice;
+s.onend=function(){
+if(callActive)setTimeout(listenBot,400);
+};
+speechSynthesis.cancel();
+speechSynthesis.speak(s);
+});
+}
+
+function sendBotText(text,silent){
+if(!silent)botBubble(text,true);
+translateText(text,botLang,'en').then(function(english){
+let reply=botReply2(english);
+translateText(reply,'en',botLang).then(function(translated){
+botBubble(translated,false);
+if(callActive||silent)botSpeak(reply);
+});
+});
+}
+
+let sendBtn2=document.getElementById('botSend');
+let botIn2=document.getElementById('botInput');
+sendBtn2.onclick=function(){
+let text=botIn2.value.trim();
+if(!text)return;
+botIn2.value='';
+sendBotText(text,false);
+};
+
+function listenBot(){
+let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Rec){alert('المتصفح ده ما بيدعم الصوت، جرّب كروم');callActive=false;return}
+let rec=new Rec();
+rec.lang=botLangs[botLang].voice;
+rec.onresult=function(e){
+sendBotText(e.results[0][0].transcript,false);
+};
+rec.onerror=function(){
+if(callActive)setTimeout(listenBot,800);
+};
+rec.start();
+}
+
+document.getElementById('botVoiceBtn').onclick=function(){
+listenBot();
+};
+
+let callBtn=document.getElementById('botCallBtn');
+callBtn.onclick=function(){
+callActive=!callActive;
+if(callActive){
+callBtn.textContent='🔴 إنهاء المكالمة';
+callBtn.style.background='#e63946';
+callBtn.style.color='#fff';
+botBubble('📞 بدأت المكالمة، اتكلم هسي...',false);
+listenBot();
+}else{
+callBtn.textContent='📞 مكالمة';
+callBtn.style.background='#19d3a2';
+callBtn.style.color='#000';
+speechSynthesis.cancel();
+botBubble('📞 انتهت المكالمة',false);
+}
+};
   </script></html>
