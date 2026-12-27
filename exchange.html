@@ -1215,4 +1215,59 @@ logoImg.style.margin='14px auto 2px';
 }
 }
 shrinkLogo(); setInterval(shrinkLogo,700);
-                               </script></html>
+                               </script><script>
+let tabsBar=document.createElement('div');
+tabsBar.innerHTML=`
+<input id="momentSearch" placeholder="🔍 ابحث في الحالات" style="width:100%;box-sizing:border-box;padding:13px 18px;border-radius:999px;border:1px solid #12705a;background:#06382d;color:#fff;margin:12px 0">
+<div style="display:flex;gap:22px;border-bottom:1px solid #12705a;padding-bottom:10px;margin-bottom:6px">
+<b style="color:#37e6b8;border-bottom:3px solid #37e6b8;padding-bottom:7px">الكل</b>
+<span style="color:#9fe8d2">أتعلم</span>
+<span style="color:#9fe8d2">أتابع</span>
+<span style="color:#9fe8d2">أساعد غيري</span>
+</div>`;
+function addTabs(){
+let feed=document.getElementById('feed2');
+if(feed && !document.body.contains(tabsBar)){
+feed.parentElement.insertBefore(tabsBar,feed);
+document.getElementById('momentSearch').oninput=function(){
+let q=this.value.trim();
+document.querySelectorAll('#feed2 > div').forEach(function(c){
+c.style.display=c.textContent.includes(q)?'block':'none';
+});
+};
+}
+}
+addTabs(); setInterval(addTabs,800);
+
+load2=function(){
+firebase.firestore().collection('moments').orderBy('createdAt','desc').limit(30)
+.onSnapshot(function(snap){
+let feed=document.getElementById('feed2'); if(!feed)return;
+feed.innerHTML='';
+snap.forEach(function(doc){
+let d=doc.data();
+let card=document.createElement('div');
+card.style.cssText='background:#06382d;border:1px solid #12705a;border-radius:22px;padding:14px;margin:14px 0';
+card.innerHTML=`
+<div style="display:flex;align-items:center;gap:10px">
+<img src="${d.avatar||logoSrc}" style="width:46px;height:46px;border-radius:50%;object-fit:cover">
+<div><b>${d.name||'مستخدم'}</b><div style="color:#9fe8d2;font-size:13px">AR › EN</div></div>
+</div>
+<p style="margin:12px 2px">${d.caption||''}</p>
+<img src="${d.image}" style="width:100%;border-radius:16px">
+<div style="display:flex;gap:26px;margin-top:12px;font-size:19px">
+<span class="likeBtn" style="cursor:pointer">🤍 ${d.likes||0}</span>
+<span>💬</span><span>🌐</span>
+<span style="margin-inline-start:auto">•••</span>
+</div>`;
+card.querySelector('.likeBtn').onclick=function(){
+if(localStorage.getItem('like_'+doc.id))return;
+localStorage.setItem('like_'+doc.id,1);
+doc.ref.update({likes:firebase.firestore.FieldValue.increment(1)});
+};
+feed.appendChild(card);
+});
+if(snap.empty)feed.innerHTML='<p style="text-align:center">لسة ما في حالات، كن أول واحد 📸</p>';
+});
+};
+  </script></html>
