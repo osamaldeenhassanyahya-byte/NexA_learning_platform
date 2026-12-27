@@ -793,5 +793,27 @@ c.innerHTML='<img src="'+myProfile.avatar+'" style="width:100%;height:100%;borde
 #htMic,#htHand,#htLeave{box-shadow:0 8px 22px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.25)}
 #htHint{background:rgba(255,255,255,.1);border-radius:999px;padding:10px 16px;margin:10px auto 2px;width:fit-content}
 @keyframes pulseRing{0%{box-shadow:0 0 0 4px rgba(255,152,0,.9),0 0 0 0 rgba(255,152,0,.5)}100%{box-shadow:0 0 0 4px rgba(255,152,0,.9),0 0 0 22px rgba(255,152,0,0)}}
-                                                                           </style></body>
+                                                                           </style><script>
+let joinBeforeHost=window.joinRoom;
+window.joinRoom=async function(room){
+joinBeforeHost(room);
+let u=firebase.auth().currentUser;if(!u)return;
+let isHost=false;
+if(room.startsWith('NEXA-Room-')){
+let d=await firebase.firestore().collection('rooms').doc(room.replace('NEXA-Room-','')).get();
+isHost=d.exists&&d.data().hostUid===u.uid;
+}
+if(!isHost)return;
+await firebase.firestore().collection('roomPresence').doc(u.uid).set({handRaised:true,isHost:true},{merge:true});
+let fixHost=setInterval(function(){
+if(!document.getElementById('roomBox')){clearInterval(fixHost);return;}
+let w=document.getElementById('welcomeMsg');
+if(w)w.innerHTML='<div style="font-size:42px">👑</div><h3 style="margin:6px">أهلاً بيك في غرفتك 🎙️</h3><p style="color:#555;line-height:1.8">إنت <b>المضيف والمتحدث</b><br>الضيوف حيرفعوا يدهم ✋ وإنت تديهم الميكروفون</p><button onclick="document.getElementById(\'welcomeMsg\').remove()" style="width:100%">تمام، نبدأ ✅</button>';
+let handBtn=document.getElementById('htHand');
+if(handBtn)handBtn.style.display='none';
+let hint=document.getElementById('htHint');
+if(hint)hint.textContent='👑 إنت المضيف، إنت المتحدث هسي';
+},600);
+};
+                                                                           </script></body>
 </html>
