@@ -1270,4 +1270,19 @@ feed.appendChild(card);
 if(snap.empty)feed.innerHTML='<p style="text-align:center">لسة ما في حالات، كن أول واحد 📸</p>';
 });
 };
+  </script><script>
+setInterval(function(){
+document.querySelectorAll('button').forEach(function(b){
+let t=b.textContent.trim();
+if(t.includes('الشركاء') && t.length<20 && !b.dataset.nexa2){
+b.dataset.nexa2=1;
+b.addEventListener('click',function(){
+partnersPage.style.display='block'; loadPartners();
+},true);
+}
+if(t.includes('عرض الكل')){
+b.style.cssText='background:transparent;border:0;color:#37e6b8;font-weight:bold;padding:6px;width:auto';
+}
+});
+},700);
   </script></html>
