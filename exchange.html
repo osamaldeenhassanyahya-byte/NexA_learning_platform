@@ -3350,4 +3350,40 @@ skip.onclick=skipOnboard;
 onboardBox.appendChild(skip);
 }
 },500);
+  </script><script>
+let postImg=document.createElement('input');
+postImg.id='postImg';
+postImg.placeholder='🖼️ رابط صورة للمنشور (اختياري)';
+postImg.style.cssText='width:100%;padding:13px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;color:#222;margin-top:8px';
+document.getElementById('postText').after(postImg);
+
+postBtn.onclick=async function(){
+let u=firebase.auth().currentUser;
+if(!u){alert('سجّل دخولك أول');return}
+let text=postText.value.trim();
+let img=postImg.value.trim();
+if(!text&&!img)return;
+await firebase.firestore().collection('posts').add({
+text:text+(img?'\n'+img:''),
+name:(myProfile&&myProfile.name)||'طالب NexA',
+uid:u.uid,likes:0,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+postText.value='';postImg.value='';
+};
+
+function renderPostImages(){
+document.querySelectorAll('#feed p').forEach(function(p){
+if(p.dataset.imgDone)return;
+let m=p.textContent.match(/https?:\/\/\S+\.(jpg|jpeg|png|gif|webp)(\?\S*)?/i);
+if(!m)return;
+p.dataset.imgDone='1';
+p.textContent=p.textContent.replace(m[0],'').trim();
+let img=document.createElement('img');
+img.src=m[0];
+img.style.cssText='width:100%;border-radius:16px;margin-top:10px;display:block';
+p.after(img);
+});
+}
+setInterval(renderPostImages,1000);
   </script></html>
