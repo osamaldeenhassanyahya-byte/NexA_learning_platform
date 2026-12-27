@@ -2317,4 +2317,116 @@ return t.trim()?t:clean;
 })
 .catch(function(){return clean});
 };
-  </script></html>
+  </script><script>
+let botMemory={stage:0,name:'',city:'',job:'',hobby:'',used:[]};
+
+function botCorrect(t){
+let fixes=[
+[/\bi is\b/i,'I am'],[/\bi are\b/i,'I am'],
+[/\bhe go\b/i,'he goes'],[/\bshe go\b/i,'she goes'],
+[/\bhe have\b/i,'he has'],[/\bshe have\b/i,'she has'],
+[/\bi am go\b/i,'I am going'],[/\bi am student\b/i,'I am a student'],
+[/\bme name is\b/i,'my name is'],[/\bi from\b/i,'I am from'],
+[/\bi have (\d+) years\b/i,'I am $1 years old'],
+[/\byesterday i go\b/i,'yesterday I went'],
+[/\bi dont knows\b/i,"I don't know"],
+[/\bi very happy\b/i,'I am very happy'],
+[/\bwhat is you name\b/i,'what is your name'],
+[/\bhow is you\b/i,'how are you']
+];
+for(let i=0;i<fixes.length;i++){
+if(fixes[i][0].test(t)){
+return '💡 Correction: say "'+fixes[i][1]+'". ';
+}
+}
+return '';
+}
+
+function pickReply(list){
+let fresh=list.filter(function(r){return !botMemory.used.includes(r)});
+if(!fresh.length){botMemory.used=[];fresh=list}
+let r=fresh[Math.floor(Math.random()*fresh.length)];
+botMemory.used.push(r);
+return r;
+}
+
+botReply2=function(text){
+let t=text.toLowerCase().trim();
+let fix=botCorrect(t);
+
+if(t.includes('my name is')){
+botMemory.name=text.split(/my name is/i)[1].trim().split(' ')[0];
+botMemory.stage=1;
+return fix+'Nice to meet you, '+botMemory.name+'! 😊 Where are you from?';
+}
+if(botMemory.stage===1 && (t.includes('from')||t.length<25)){
+botMemory.city=text.replace(/i am from|i'm from|from/i,'').trim();
+botMemory.stage=2;
+return fix+botMemory.city+'! I would love to visit it. What do you do, '+botMemory.name+'? Are you a student or do you work?';
+}
+if(botMemory.stage===2){
+botMemory.job=text;botMemory.stage=3;
+if(t.includes('student'))return fix+'A student! What do you study?';
+return fix+'Interesting work! Do you enjoy it?';
+}
+if(botMemory.stage===3){
+botMemory.stage=4;
+return fix+'Great! And in your free time, what do you like to do?';
+}
+if(botMemory.stage===4){
+botMemory.hobby=text;botMemory.stage=5;
+return fix+'I love that too! How often do you do it, every day or sometimes?';
+}
+if(botMemory.stage===5){
+botMemory.stage=6;
+return fix+'Nice routine! Tell me, what is your favorite food?';
+}
+if(botMemory.stage===6){
+botMemory.stage=7;
+return fix+'Yummy! Can you cook it yourself?';
+}
+
+if(t.includes('football')||t.includes('soccer'))return fix+pickReply([
+'Football! Who is your favorite team?',
+'Do you play football or only watch it?',
+'Who is the best player in your opinion?']);
+if(t.includes('music')||t.includes('song'))return fix+pickReply([
+'Music is life! Who is your favorite singer?',
+'What kind of music do you listen to?']);
+if(t.includes('family')||t.includes('mother')||t.includes('father'))return fix+pickReply([
+'Tell me about your family. How many brothers and sisters do you have?',
+'Family is everything. Do you live with them?']);
+if(t.includes('travel')||t.includes('visit'))return fix+pickReply([
+'Traveling is amazing! Which country do you want to visit first?',
+'Have you traveled before? Where did you go?']);
+if(t.includes('coffee')||t.includes('tea'))return fix+pickReply([
+'Coffee or tea, which one do you prefer?',
+'How many cups do you drink every day?']);
+if(t.includes('yes'))return fix+pickReply([
+'Great! Tell me more about it.',
+'Really? Why do you think so?',
+'Nice! And what happened after that?']);
+if(t.includes('no'))return fix+pickReply([
+'Oh, why not?',
+'Okay! What do you prefer instead?']);
+if(t.includes('thank'))return fix+'You are welcome, '+(botMemory.name||'my friend')+'! 😊 What else shall we talk about?';
+if(t.includes('bye'))return fix+'Goodbye, '+(botMemory.name||'my friend')+'! Practice again tomorrow 👋';
+if(t.includes('hello')||t.includes('hi')||t.includes('bonjour'))
+return fix+(botMemory.name?'Hello again, '+botMemory.name+'! How is your day?':'Hello! What is your name?');
+if(t.includes('how are you'))return fix+'I am great, thank you! And you, how is your day going?';
+if(t.includes('fine')||t.includes('good')||t.includes('great')||t.includes('ca va')||t.includes('ça va'))
+return fix+pickReply([
+'Glad to hear that! What did you do today?',
+'Wonderful! What are your plans for tomorrow?']);
+if(t.endsWith('?'))return fix+pickReply([
+'Good question! What do you think?',
+'Hmm, let me think... I think yes! And you?']);
+
+return fix+pickReply([
+'Interesting! Why do you say that?',
+'Oh really? Tell me more, I am listening.',
+'I see! And how did you feel about it?',
+'That is new for me! Can you explain more?',
+'Nice sentence! What happened next?']);
+};
+                                    </script></html>
