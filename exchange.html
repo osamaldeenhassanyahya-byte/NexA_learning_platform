@@ -525,5 +525,30 @@ firebase.firestore().collection('follows').doc(u.uid+'_'+m[1]).get().then(d=>{if
 });
 };
 setTimeout(()=>{loadStats();loadPartners();},2600);
+  </script><script>
+let ht=document.createElement('div');
+ht.innerHTML='<div style="background:linear-gradient(135deg,#00b578,#007a52);height:110px;border-radius:0 0 24px 24px;margin:-14px -14px 0"></div><div style="text-align:center;margin-top:-48px"><img id="htAvatar" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #fff;background:#e5e7eb"><h2 id="htName" style="margin:8px 0 2px">طالب NEXA</h2><p id="htLangs" style="color:#00b578;font-weight:bold;margin:4px"></p><p id="htBio" style="color:#666;margin:6px 20px"></p><div style="display:flex;justify-content:center;gap:36px;margin:14px"><div><b id="htFollowing">0</b><br><small style="color:#888">أتابع</small></div><div><b id="htFollowers">0</b><br><small style="color:#888">متابِعيني</small></div><div><b id="htPosts">0</b><br><small style="color:#888">منشوراتي</small></div></div><button id="editToggle" class="gray" style="padding:10px 28px">✏️ تعديل البروفايل</button></div>';
+document.querySelector('#profile .card').prepend(ht);
+let editParts=[...document.querySelectorAll('#profile .card > *:not(:first-child)')];
+editParts.forEach(e=>e.style.display='none');
+editToggle.onclick=function(){
+let open=editParts[0].style.display==='none';
+editParts.forEach(e=>e.style.display=open?'':'none');
+this.textContent=open?'إغلاق التعديل':'✏️ تعديل البروفايل';
+};
+async function loadHtProfile(){
+if(!myProfile)return;
+htName.textContent=myProfile.name||'طالب NEXA';
+if(myProfile.avatar)htAvatar.src=myProfile.avatar;
+htLangs.textContent='🗣️ '+myProfile.native+'  ⟵  🎯 '+myProfile.learning+'  •  '+myProfile.level;
+htBio.textContent=myProfile.bio||'';
+let u=firebase.auth().currentUser;if(!u)return;
+htFollowing.textContent=(await firebase.firestore().collection('follows').where('follower','==',u.uid).get()).size;
+htFollowers.textContent=(await firebase.firestore().collection('follows').where('following','==',u.uid).get()).size;
+htPosts.textContent=(await firebase.firestore().collection('posts').where('uid','==',u.uid).get()).size;
+}
+setTimeout(loadHtProfile,3000);
+let prevSave=window.saveProfile;
+window.saveProfile=async function(){await prevSave();loadHtProfile();};
   </script></body>
 </html>
