@@ -669,5 +669,87 @@ document.body.appendChild(w);
 setTimeout(function(){if(w.parentElement)w.remove();},25000);
 },800);
 };
-</script></body>
+</script><script>
+let joinBeforeHt=window.joinRoom;
+window.joinRoom=function(room){
+joinBeforeHt(room);
+let box=document.getElementById('roomBox');if(!box)return;
+let htBtn=document.createElement('button');
+htBtn.textContent='🎨 شكل HelloTalk';
+htBtn.style.cssText='position:fixed;top:76px;left:12px;z-index:100001;background:#00b578;color:#fff;border-radius:999px;padding:10px 18px';
+document.body.appendChild(htBtn);
+let check=setInterval(function(){if(!document.getElementById('roomBox')){htBtn.remove();clearInterval(check);}},1000);
+htBtn.onclick=function(){
+htBtn.remove();
+let frame=box.querySelector('iframe');
+frame.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+let ui=document.createElement('div');
+ui.style.cssText='flex:1;background:linear-gradient(180deg,#0b3d2c,#111);color:#fff;display:flex;flex-direction:column;padding:16px;overflow:auto';
+ui.innerHTML='<h3 style="text-align:center;margin:4px">🎙️ غرفة صوتية</h3><p style="text-align:center;color:#9be7c8;margin:2px">المتحدثون</p><div id="speakers" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:14px"></div><p style="text-align:center;color:#aaa;margin:8px">المستمعون</p><div id="listeners" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:10px"></div><div style="margin-top:auto;display:flex;justify-content:space-around;padding:16px 0 6px"><button id="htMic" style="width:64px;height:64px;border-radius:50%;font-size:26px;background:#00b578">🎤</button><button id="htHand" style="width:64px;height:64px;border-radius:50%;font-size:26px;background:#333">✋</button><button id="htLeave" style="width:64px;height:64px;border-radius:50%;font-size:26px;background:#e53935">📞</button></div><p id="htHint" style="text-align:center;color:#9be7c8">ارفع يدك ✋ عشان المضيف يديك الميكروفون</p>';
+box.appendChild(ui);
+let hand=false;
+htHand.onclick=async function(){
+hand=!hand;
+htHand.style.background=hand?'#ff9800':'#333';
+htHint.textContent=hand?'✋ يدك مرفوعة، استنى المضيف':'ارفع يدك ✋ عشان المضيف يديك الميكروفون';
+let u=firebase.auth().currentUser;
+if(u)await firebase.firestore().collection('roomPresence').doc(u.uid).set({handRaised:hand},{merge:true});
+};
+htMic.onclick=function(){alert('🎤 الميكروفون بيتحكم فيهو من شاشة الدخول، لو كاتم صوتك ارجع وافتحو');};
+htLeave.onclick=function(){box.remove();};
+function person(x){
+return '<div style="text-align:center;width:76px"><div style="width:64px;height:64px;margin:auto;border-radius:50%;background:#00b578;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;border:3px solid '+(x.handRaised?'#ff9800':'transparent')+'">'+esc((x.name||'؟').charAt(0))+'</div><small>'+esc(x.name||'')+(x.handRaised?' ✋':'')+'</small></div>';
+}
+firebase.firestore().collection('roomPresence').where('room','==',room).onSnapshot(snap=>{
+let sp='',li='',since=Date.now()-50000;
+snap.forEach(d=>{let x=d.data();
+if(!x.lastSeen||x.lastSeen.toMillis()<since)return;
+if(x.handRaised)sp+=person(x);else li+=person(x);});
+speakers.innerHTML=sp||'<p style="color:#888">لسه ما في متحدث، ارفع يدك ✋</p>';
+listeners.innerHTML=li||'<p style="color:#888">ما في مستمعين</p>';
+});
+};
+};
+</script><script>
+let joinBeforeHt=window.joinRoom;
+window.joinRoom=function(room){
+joinBeforeHt(room);
+let box=document.getElementById('roomBox');if(!box)return;
+let htBtn=document.createElement('button');
+htBtn.textContent='🎨 شكل HelloTalk';
+htBtn.style.cssText='position:fixed;top:76px;left:12px;z-index:100001;background:#00b578;color:#fff;border-radius:999px;padding:10px 18px';
+document.body.appendChild(htBtn);
+let check=setInterval(function(){if(!document.getElementById('roomBox')){htBtn.remove();clearInterval(check);}},1000);
+htBtn.onclick=function(){
+htBtn.remove();
+let frame=box.querySelector('iframe');
+frame.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+let ui=document.createElement('div');
+ui.style.cssText='flex:1;background:linear-gradient(180deg,#0b3d2c,#111);color:#fff;display:flex;flex-direction:column;padding:16px;overflow:auto';
+ui.innerHTML='<h3 style="text-align:center;margin:4px">🎙️ غرفة صوتية</h3><p style="text-align:center;color:#9be7c8;margin:2px">المتحدثون</p><div id="speakers" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:14px"></div><p style="text-align:center;color:#aaa;margin:8px">المستمعون</p><div id="listeners" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:10px"></div><div style="margin-top:auto;display:flex;justify-content:space-around;padding:16px 0 6px"><button id="htMic" style="width:64px;height:64px;border-radius:50%;font-size:26px;background:#00b578">🎤</button><button id="htHand" style="width:64px;height:64px;border-radius:50%;font-size:26px;background:#333">✋</button><button id="htLeave" style="width:64px;height:64px;border-radius:50%;font-size:26px;background:#e53935">📞</button></div><p id="htHint" style="text-align:center;color:#9be7c8">ارفع يدك ✋ عشان المضيف يديك الميكروفون</p>';
+box.appendChild(ui);
+let hand=false;
+htHand.onclick=async function(){
+hand=!hand;
+htHand.style.background=hand?'#ff9800':'#333';
+htHint.textContent=hand?'✋ يدك مرفوعة، استنى المضيف':'ارفع يدك ✋ عشان المضيف يديك الميكروفون';
+let u=firebase.auth().currentUser;
+if(u)await firebase.firestore().collection('roomPresence').doc(u.uid).set({handRaised:hand},{merge:true});
+};
+htMic.onclick=function(){alert('🎤 الميكروفون بيتحكم فيهو من شاشة الدخول، لو كاتم صوتك ارجع وافتحو');};
+htLeave.onclick=function(){box.remove();};
+function person(x){
+return '<div style="text-align:center;width:76px"><div style="width:64px;height:64px;margin:auto;border-radius:50%;background:#00b578;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;border:3px solid '+(x.handRaised?'#ff9800':'transparent')+'">'+esc((x.name||'؟').charAt(0))+'</div><small>'+esc(x.name||'')+(x.handRaised?' ✋':'')+'</small></div>';
+}
+firebase.firestore().collection('roomPresence').where('room','==',room).onSnapshot(snap=>{
+let sp='',li='',since=Date.now()-50000;
+snap.forEach(d=>{let x=d.data();
+if(!x.lastSeen||x.lastSeen.toMillis()<since)return;
+if(x.handRaised)sp+=person(x);else li+=person(x);});
+speakers.innerHTML=sp||'<p style="color:#888">لسه ما في متحدث، ارفع يدك ✋</p>';
+listeners.innerHTML=li||'<p style="color:#888">ما في مستمعين</p>';
+});
+};
+};
+                                                                           </script></body>
 </html>
