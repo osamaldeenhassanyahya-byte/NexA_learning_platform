@@ -1297,4 +1297,64 @@ alert('كود الشركاء الأساسي ما موجود');
 }
 }
 },true);
+  </script><script>
+let msgMenu=document.createElement('div');
+msgMenu.style.cssText='display:none;position:fixed;left:14px;right:14px;bottom:110px;z-index:3000;background:#06382d;border:1px solid #12705a;border-radius:22px;padding:16px;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.5)';
+msgMenu.innerHTML=`
+<div id="menuText" style="background:#03251f;border-radius:14px;padding:12px;margin-bottom:12px"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<button id="mTranslate" style="padding:13px;border:0;border-radius:14px;background:#19d3a2;font-weight:bold">🌐 ترجمة</button>
+<button id="mCorrect" style="padding:13px;border:0;border-radius:14px;background:#19d3a2;font-weight:bold">✏️ تصحيح</button>
+<button id="mSpeak" style="padding:13px;border:0;border-radius:14px;background:#0a4a3a;color:#fff;font-weight:bold">🔊 نطق</button>
+<button id="mCopy" style="padding:13px;border:0;border-radius:14px;background:#0a4a3a;color:#fff;font-weight:bold">📋 نسخ</button>
+</div>
+<div id="menuResult" style="margin-top:12px;color:#9fe8d2"></div>
+<button id="mClose" style="width:100%;margin-top:12px;padding:11px;border:0;border-radius:14px;background:transparent;color:#9fe8d2">إغلاق</button>`;
+document.body.appendChild(msgMenu);
+let selectedMsg='';
+document.getElementById('mClose').onclick=function(){msgMenu.style.display='none'};
+
+document.addEventListener('click',function(e){
+let el=e.target;
+let t=(el.textContent||'').trim();
+if(el.children.length>0||t.length<2||t.length>300)return;
+if(['BUTTON','INPUT','TEXTAREA','A','H1','H2','H3'].includes(el.tagName))return;
+if(e.clientY>window.innerHeight-220)return;
+if(msgMenu.contains(el))return;
+selectedMsg=t;
+document.getElementById('menuText').textContent=t;
+document.getElementById('menuResult').textContent='';
+msgMenu.style.display='block';
+});
+
+document.getElementById('mTranslate').onclick=function(){
+let to=/[\u0600-\u06FF]/.test(selectedMsg)?'en':'ar';
+let res=document.getElementById('menuResult');
+res.textContent='جاري الترجمة...';
+fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(selectedMsg)+'&langpair=autodetect|'+to)
+.then(r=>r.json()).then(d=>{res.textContent=d.responseData.translatedText})
+.catch(()=>{res.textContent='الترجمة ما اشتغلت، جرّب تاني'});
+};
+
+document.getElementById('mCorrect').onclick=function(){
+let res=document.getElementById('menuResult');
+res.textContent='جاري التصحيح...';
+let body=new URLSearchParams({text:selectedMsg,language:'auto'});
+fetch('https://api.languagetool.org/v2/check',{method:'POST',body:body})
+.then(r=>r.json()).then(d=>{
+if(!d.matches.length){res.textContent='✅ الجملة صحيحة';return}
+res.textContent=d.matches.map(m=>m.message+(m.replacements[0]?' ← '+m.replacements[0].value:'')).join(' | ');
+}).catch(()=>{res.textContent='التصحيح ما اشتغل، جرّب تاني'});
+};
+
+document.getElementById('mSpeak').onclick=function(){
+let u=new SpeechSynthesisUtterance(selectedMsg);
+u.lang=/[\u0600-\u06FF]/.test(selectedMsg)?'ar':'en-US';
+speechSynthesis.speak(u);
+};
+
+document.getElementById('mCopy').onclick=function(){
+navigator.clipboard.writeText(selectedMsg);
+document.getElementById('menuResult').textContent='✅ اتنسخت';
+};
   </script></html>
