@@ -85,5 +85,23 @@ exchangeBtn.href='exchange.html';
 exchangeBtn.innerHTML='🌍 تبادل اللغات 🎙️<br><small style="font-weight:normal;font-size:14px">اتكلم مع طلاب من دول تانية وادخل الغرف الصوتية</small>';
 exchangeBtn.style.cssText='display:block;background:linear-gradient(135deg,#00b578,#007a52);color:#fff;text-align:center;padding:18px;border-radius:20px;font-size:19px;font-weight:bold;text-decoration:none;margin:14px';
 document.body.prepend(exchangeBtn);
+</script><script>
+setInterval(function(){
+let saveBtn=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('حفظ بروفايلي'));
+if(!saveBtn)return;
+let box=saveBtn;
+for(let i=0;i<6;i++){box=box.parentElement;if(!box)break;
+if(box.textContent.includes('شركاء الممارسة')&&box.textContent.includes('تبادل اللغات'))break;}
+if(box&&box!==document.body)box.style.display='none';
+if(!document.getElementById('exchangeLinkBtn')){
+let a=document.createElement('a');
+a.id='exchangeLinkBtn';
+a.href='exchange.html';
+a.innerHTML='🌍 تبادل اللغات 🎙️<br><small style="font-weight:normal;font-size:14px">اتكلم مع طلاب من دول تانية وادخل الغرف الصوتية</small>';
+a.style.cssText='display:block;background:linear-gradient(135deg,#00b578,#007a52);color:#fff;text-align:center;padding:18px;border-radius:20px;font-size:19px;font-weight:bold;text-decoration:none;margin:14px';
+if(box&&box.parentElement)box.parentElement.insertBefore(a,box);
+else document.body.prepend(a);
+}
+},800);
 </script></body>
 </html>
