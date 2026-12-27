@@ -781,5 +781,17 @@ c.innerHTML='<img src="'+myProfile.avatar+'" style="width:100%;height:100%;borde
 });
 }
 },800);
-                                                                           </script></body>
+                                                                           </script><style>
+#roomBox>div{background:radial-gradient(circle at 50% 0%,#7b2ff7 0%,#2b1055 45%,#12071f 100%)!important}
+#roomBox h3{font-size:24px!important;letter-spacing:.5px}
+#speakers,#listeners{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:24px;backdrop-filter:blur(8px);margin:6px 2px 14px;min-height:110px;align-content:center}
+#speakers>div{width:96px!important}
+#speakers>div>div{width:84px!important;height:84px!important;font-size:34px!important;background:linear-gradient(135deg,#00b578,#00d4ff)!important;box-shadow:0 0 0 4px rgba(255,152,0,.9),0 0 28px rgba(255,152,0,.55);animation:pulseRing 1.6s infinite}
+#listeners>div{width:72px!important}
+#listeners>div>div{width:56px!important;height:56px!important;background:linear-gradient(135deg,#555,#888)!important}
+#speakers small,#listeners small{display:block;margin-top:6px;font-size:13px;line-height:1.5}
+#htMic,#htHand,#htLeave{box-shadow:0 8px 22px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.25)}
+#htHint{background:rgba(255,255,255,.1);border-radius:999px;padding:10px 16px;margin:10px auto 2px;width:fit-content}
+@keyframes pulseRing{0%{box-shadow:0 0 0 4px rgba(255,152,0,.9),0 0 0 0 rgba(255,152,0,.5)}100%{box-shadow:0 0 0 4px rgba(255,152,0,.9),0 0 0 22px rgba(255,152,0,0)}}
+                                                                           </style></body>
 </html>
