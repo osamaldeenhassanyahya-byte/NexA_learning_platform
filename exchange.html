@@ -2272,4 +2272,34 @@ speechSynthesis.speak(s);
 });
 });
 };
+  </script><script>
+let botAudio=null;
+function playBotVoice(text,lang){
+if(botAudio){botAudio.pause();botAudio=null}
+let clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').trim();
+if(!clean)return;
+let url='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
+lang+'&q='+encodeURIComponent(clean.slice(0,180));
+botAudio=new Audio(url);
+botAudio.onended=function(){
+if(callActive)setTimeout(listenBot,400);
+};
+botAudio.play().catch(function(){
+let s=new SpeechSynthesisUtterance(clean);
+s.lang=botLangs[lang].voice;
+speechSynthesis.speak(s);
+});
+}
+
+sendBotText=function(text,silent){
+if(!silent)botBubble(text,true);
+translateText(text,botLang,'en').then(function(english){
+let reply=botReply2(english);
+translateText(reply,'en',botLang).then(function(translated){
+let finalText=translated && translated.trim()?translated:reply;
+botBubble(finalText,false);
+playBotVoice(finalText,botLang);
+});
+});
+};
   </script></html>
