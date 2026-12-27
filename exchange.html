@@ -1051,4 +1051,84 @@ best.parentElement.insertBefore(myMomentBtn,best.nextSibling);
 }
 }
 placeMomentBtn(); setInterval(placeMomentBtn,700);
+                               </script><script>
+let page2=document.createElement('div');
+page2.style.cssText='display:none;position:fixed;inset:0;z-index:2000;background:#03251f;color:#fff;overflow:auto;padding:18px;box-sizing:border-box';
+page2.innerHTML=`
+<button id="close2" style="float:left;background:transparent;color:#fff;border:1px solid #12705a;border-radius:999px;padding:9px 16px">✕ إغلاق</button>
+<h2>📸 الحالات</h2>
+<div style="background:#06382d;border:1px solid #12705a;border-radius:22px;padding:16px;margin:14px 0">
+<input type="file" id="file2" accept="image/*" style="width:100%;color:#fff">
+<img id="prev2" style="display:none;width:100%;border-radius:16px;margin-top:12px">
+<textarea id="cap2" placeholder="اكتب حاجة عن الصورة..." style="width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:14px;border:1px solid #12705a;background:#03251f;color:#fff;min-height:70px"></textarea>
+<button id="pub2" style="width:100%;margin-top:12px;padding:15px;border:0;border-radius:999px;background:linear-gradient(90deg,#19d3a2,#37e6b8);color:#03251f;font-weight:bold;font-size:17px">نشر الحالة 🚀</button>
+</div><div id="feed2"></div>`;
+document.body.appendChild(page2);
+
+function openMoments2(){page2.style.display='block';load2()}
+document.getElementById('close2').onclick=function(){page2.style.display='none'};
+
+setInterval(function(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.includes('حالاتي')||b.textContent.includes('حالات الشركاء')){
+b.onclick=openMoments2;
+}
+});
+},700);
+
+let img2='';
+document.getElementById('file2').onchange=function(e){
+let f=e.target.files[0]; if(!f)return;
+let im=new Image();
+im.onload=function(){
+let c=document.createElement('canvas');
+let s=Math.min(1,900/im.width);
+c.width=im.width*s; c.height=im.height*s;
+c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+img2=c.toDataURL('image/jpeg',0.72);
+let p=document.getElementById('prev2'); p.src=img2; p.style.display='block';
+};
+im.src=URL.createObjectURL(f);
+};
+
+document.getElementById('pub2').onclick=function(){
+try{
+let u=firebase.auth().currentUser;
+if(!u){alert('سجل دخول أول');return}
+if(!img2){alert('اختار صورة أول 📸');return}
+let btn=this; btn.textContent='جاري النشر...';
+firebase.firestore().collection('moments').add({
+uid:u.uid,name:u.displayName||u.email,avatar:u.photoURL||'',
+image:img2,caption:document.getElementById('cap2').value,likes:0,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+}).then(function(){
+btn.textContent='نشر الحالة 🚀'; img2='';
+document.getElementById('cap2').value='';
+document.getElementById('prev2').style.display='none';
+alert('اتنشرت حالتك ✅');
+}).catch(function(e){btn.textContent='نشر الحالة 🚀';alert('خطأ: '+e.message)});
+}catch(e){alert('خطأ: '+e.message)}
+};
+
+function load2(){
+try{
+firebase.firestore().collection('moments').orderBy('createdAt','desc').limit(30)
+.onSnapshot(function(snap){
+let feed=document.getElementById('feed2'); feed.innerHTML='';
+snap.forEach(function(doc){
+let d=doc.data();
+let card=document.createElement('div');
+card.style.cssText='background:#06382d;border:1px solid #12705a;border-radius:22px;padding:14px;margin:14px 0';
+card.innerHTML='<b>'+(d.name||'مستخدم')+'</b><img src="'+d.image+'" style="width:100%;border-radius:16px;margin-top:12px"><p>'+(d.caption||'')+'</p><button style="background:transparent;border:1px solid #12705a;color:#fff;border-radius:999px;padding:9px 18px">❤️ '+(d.likes||0)+'</button>';
+card.querySelector('button').onclick=function(){
+if(localStorage.getItem('like_'+doc.id))return;
+localStorage.setItem('like_'+doc.id,1);
+doc.ref.update({likes:firebase.firestore.FieldValue.increment(1)});
+};
+feed.appendChild(card);
+});
+if(snap.empty)feed.innerHTML='<p style="text-align:center">لسة ما في حالات، كن أول واحد 📸</p>';
+},function(e){alert('خطأ تحميل: '+e.message)});
+}catch(e){alert('خطأ: '+e.message)}
+}
                                </script></html>
