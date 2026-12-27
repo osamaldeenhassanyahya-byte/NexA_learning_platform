@@ -2207,4 +2207,29 @@ speechSynthesis.cancel();
 botBubble('📞 انتهت المكالمة',false);
 }
 };
+  </script><script>
+speechSynthesis.getVoices();
+
+sendBotText=function(text,silent){
+if(!silent)botBubble(text,true);
+translateText(text,botLang,'en').then(function(english){
+let reply=botReply2(english);
+translateText(reply,'en',botLang).then(function(translated){
+botBubble(translated,false);
+let s=new SpeechSynthesisUtterance(translated);
+s.lang=botLangs[botLang].voice;
+s.rate=0.95;
+let voices=speechSynthesis.getVoices();
+let match=voices.find(function(v){
+return v.lang && v.lang.startsWith(botLang);
+});
+if(match)s.voice=match;
+s.onend=function(){
+if(callActive)setTimeout(listenBot,400);
+};
+speechSynthesis.cancel();
+speechSynthesis.speak(s);
+});
+});
+};
   </script></html>
