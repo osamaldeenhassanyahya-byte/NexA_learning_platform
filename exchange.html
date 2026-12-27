@@ -654,5 +654,20 @@ alert('✋ عشان ترفع يدك:\n\n1. اضغط زر النقاط الثلا
 };
 box.appendChild(handHint);
 };
+</script><script>
+let joinBeforeFix=window.joinRoom;
+window.joinRoom=function(room){
+joinBeforeFix(room);
+setTimeout(function(){
+if(!document.getElementById('roomBox'))return;
+let name=(myProfile&&myProfile.name)||'ضيفنا';
+let w=document.createElement('div');
+w.id='welcomeMsg';
+w.style.cssText='position:fixed;top:84px;right:12px;left:12px;background:#fff;border-radius:20px;padding:18px;z-index:100000;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center';
+w.innerHTML='<div style="font-size:42px">👋</div><h3 style="margin:6px">أهلاً بيك '+esc(name)+' في الغرفة 🎙️</h3><p style="color:#555;line-height:1.8">إنت هسي <b>مستمع</b>، اسمع الناس بتتكلم<br>عايز تتكلم؟ اضغط <b>✋ عايز أتكلم</b> البرتقالي تحت<br>وارفع يدك، والمضيف حيديك الميكروفون</p><button onclick="document.getElementById(\'welcomeMsg\').remove()" style="width:100%">فهمت، شكراً ✅</button>';
+document.body.appendChild(w);
+setTimeout(function(){if(w.parentElement)w.remove();},25000);
+},800);
+};
 </script></body>
 </html>
