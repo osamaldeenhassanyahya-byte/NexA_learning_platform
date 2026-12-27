@@ -550,5 +550,22 @@ htPosts.textContent=(await firebase.firestore().collection('posts').where('uid',
 setTimeout(loadHtProfile,3000);
 let prevSave=window.saveProfile;
 window.saveProfile=async function(){await prevSave();loadHtProfile();};
+  </script><script>
+let oldShow=show;
+show=function(id,btn){
+oldShow(id,btn);
+searchBar.style.display=(id==='partners'||id==='partnerPage'||id==='listPage')?'':'none';
+};
+searchBar.style.display='none';
+let voiceFloat=[...document.querySelectorAll('button,a,div')].find(e=>e.children.length===0&&e.textContent.includes('غرفة صوتية'));
+if(voiceFloat){
+let voiceBtn=document.createElement('button');
+voiceBtn.innerHTML='🎙️<br>الغرف';
+voiceBtn.onclick=function(){voiceFloat.click();};
+let navBtns=document.querySelectorAll('nav button');
+document.querySelector('nav').insertBefore(voiceBtn,navBtns[navBtns.length-1]);
+voiceFloat.style.display='none';
+if(voiceFloat.parentElement&&voiceFloat.parentElement!==document.body)voiceFloat.parentElement.style.display='none';
+}
   </script></body>
 </html>
