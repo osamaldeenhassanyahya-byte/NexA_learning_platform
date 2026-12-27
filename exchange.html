@@ -3386,4 +3386,27 @@ p.after(img);
 });
 }
 setInterval(renderPostImages,1000);
+  </script><script>
+let streakBar=document.createElement('div');
+streakBar.style.cssText='background:linear-gradient(135deg,#00b578,#00c2a8);color:#fff;border-radius:18px;padding:16px;margin:14px;font-size:17px;font-weight:bold;text-align:center';
+streakBar.textContent='🔥 جاري حساب سلسلتك...';
+document.querySelector('header').after(streakBar);
+
+firebase.auth().onAuthStateChanged(async function(u){
+if(!u){streakBar.textContent='🔥 سجّل دخولك وابدأ سلسلة أيامك';return}
+let ref=firebase.firestore().collection('users').doc(u.uid);
+let doc=await ref.get();
+let x=doc.exists?doc.data():{};
+let today=new Date().toDateString();
+let yesterday=new Date(Date.now()-86400000).toDateString();
+let streak=x.streak||0;
+let points=x.points||0;
+if(x.lastActiveDay!==today){
+streak=(x.lastActiveDay===yesterday)?streak+1:1;
+points+=10;
+await ref.set({streak:streak,points:points,lastActiveDay:today},{merge:true});
+}
+streakBar.innerHTML='🔥 سلسلة '+streak+' يوم &nbsp;·&nbsp; ⭐ '+points+' نقطة'+
+'<div style="font-size:13px;font-weight:normal;margin-top:5px">ارجع بكرة عشان سلسلتك ما تنقطع</div>';
+});
   </script></html>
