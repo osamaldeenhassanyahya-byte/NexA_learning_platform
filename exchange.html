@@ -3012,4 +3012,73 @@ obStep=0;ob.style.display='block';obRender();
 #onboard input{background:#fff!important;color:#222!important;border:1px solid #ddd!important}
 #onboard input::placeholder{color:#999!important}
 #onboard button.gray{background:#fff!important;color:#222!important;border:1px solid #e5e7eb!important}
-  </style></html>
+  </style><script>
+let profilePage=document.createElement('section');
+profilePage.id='profilePage';profilePage.className='page';
+profilePage.innerHTML='<div class="card" id="profileCard">جاري التحميل...</div>';
+document.querySelector('nav').before(profilePage);
+
+let profileBtn=document.createElement('button');
+profileBtn.innerHTML='👤<br>حسابي';
+profileBtn.onclick=function(){show('profilePage',this);loadMyProfile()};
+document.querySelector('nav').appendChild(profileBtn);
+
+async function loadMyProfile(){
+let u=firebase.auth().currentUser;
+let card=document.getElementById('profileCard');
+if(!u){card.innerHTML='سجّل دخولك أول';return}
+let doc=await firebase.firestore().collection('users').doc(u.uid).get();
+let x=doc.exists?doc.data():{};
+let posts=await firebase.firestore().collection('posts').where('uid','==',u.uid).get();
+card.innerHTML=
+'<div style="text-align:center;padding:10px">'+
+(x.photo?'<img src="'+x.photo+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover">'
+:'<div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#00b578,#7c3aed);margin:auto;display:flex;align-items:center;justify-content:center;font-size:44px">👤</div>')+
+'<h2 style="margin:12px 0 4px">'+esc(x.name||'طالب NexA')+'</h2>'+
+'<p style="color:#888;margin:0">🌍 '+(x.country||'—')+'</p>'+
+'<p>🗣️ '+(x.native||'—')+' ← 🎯 '+(x.target||'—')+' · '+(x.level||'')+'</p>'+
+'<p>'+((x.interests||[]).join(' '))+'</p>'+
+'<div style="display:flex;justify-content:space-around;margin:18px 0;text-align:center">'+
+'<div><b style="font-size:20px">'+posts.size+'</b><br><small style="color:#888">منشور</small></div>'+
+'<div><b style="font-size:20px">'+((x.following||[]).length)+'</b><br><small style="color:#888">بتابع</small></div>'+
+'<div><b style="font-size:20px">'+((x.followers||[]).length)+'</b><br><small style="color:#888">متابِع</small></div>'+
+'</div>'+
+'<button style="width:100%;padding:14px" onclick="obData=Object.assign({},myProfile);obStep=0;ob.style.display=\'block\';obRender()">✏️ عدّل حسابي</button>'+
+'</div>';
+}
+
+window.followUser=async function(targetId,btn){
+let u=firebase.auth().currentUser;
+if(!u)return;
+let myRef=firebase.firestore().collection('users').doc(u.uid);
+let theirRef=firebase.firestore().collection('users').doc(targetId);
+let me=(await myRef.get()).data()||{};
+let following=me.following||[];
+if(following.includes(targetId)){
+await myRef.update({following:firebase.firestore.FieldValue.arrayRemove(targetId)});
+await theirRef.update({followers:firebase.firestore.FieldValue.arrayRemove(u.uid)});
+btn.textContent='➕ تابع';
+}else{
+await myRef.update({following:firebase.firestore.FieldValue.arrayUnion(targetId)});
+await theirRef.update({followers:firebase.firestore.FieldValue.arrayUnion(u.uid)});
+btn.textContent='✅ بتابعو';
+}
+};
+
+let oldLoadMatches=loadMatches;
+loadMatches=async function(){
+await oldLoadMatches();
+document.querySelectorAll('#matchList .partner').forEach(function(card){
+let chatBtn=card.querySelector('button');
+if(!chatBtn||card.querySelector('.followBtn'))return;
+let m=(chatBtn.getAttribute('onclick')||'').match(/openChat\('([^']+)'/);
+if(!m)return;
+let fb=document.createElement('button');
+fb.className='gray followBtn';
+fb.textContent='➕ تابع';
+fb.style.marginTop='6px';
+fb.onclick=function(){followUser(m[1],fb)};
+chatBtn.after(fb);
+});
+};
+  </script></html>
