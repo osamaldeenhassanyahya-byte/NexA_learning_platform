@@ -2573,4 +2573,44 @@ aiHistory.pop();
 return oldAskAI(text);
 }
 };
+                  </script><script>
+let voiceQueue=[];
+playBotVoice=function(text,lang){
+let clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF💡*#]/gu,'')
+.replace(/\s+/g,' ').trim();
+if(!clean)return;
+voiceQueue=clean.match(/[^.!؟?。]+[.!؟?。]?/g)||[clean];
+voiceQueue=voiceQueue.map(function(s){return s.trim()}).filter(Boolean);
+playNextVoice(lang);
+};
+function playNextVoice(lang){
+if(!voiceQueue.length){
+if(callActive)setTimeout(listenBot,400);
+return;
+}
+let part=voiceQueue.shift().slice(0,170);
+voicePlayer.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
+lang+'&q='+encodeURIComponent(part);
+voicePlayer.onended=function(){playNextVoice(lang)};
+voicePlayer.onerror=function(){playNextVoice(lang)};
+voicePlayer.play().catch(function(){
+let s=new SpeechSynthesisUtterance(part);
+s.lang=botLangs[lang].voice;
+s.onend=function(){playNextVoice(lang)};
+speechSynthesis.speak(s);
+});
+}
+
+let oldBotBubble=botBubble;
+botBubble=function(text,me){
+oldBotBubble(text,me);
+if(!me && text!=='...'){
+let last=document.getElementById('botChat').lastChild;
+let sp=document.createElement('div');
+sp.textContent='🔊 اسمع';
+sp.style.cssText='margin-top:8px;color:#37e6b8;font-size:13px;font-weight:bold;cursor:pointer';
+sp.onclick=function(){playBotVoice(text,botLang)};
+last.appendChild(sp);
+}
+};
                   </script></html>
