@@ -349,5 +349,45 @@ partnerSearch.oninput=function(){
 let q=this.value.trim();
 document.querySelectorAll('.partner').forEach(c=>{c.style.display=c.textContent.includes(q)?'flex':'none';});
 };
+</script><script>
+let home=document.createElement('section');
+home.id='home';home.className='page';
+home.innerHTML='<div class="card"><h2>🏠 الرئيسية</h2><textarea id="postText" placeholder="اكتب جملة باللغة البتتعلمها وخلي الناس تصحح ليك..." style="width:100%;padding:14px;border:1px solid #e5e7eb;border-radius:16px;font-size:16px;min-height:80px"></textarea><button id="postBtn" style="width:100%;margin-top:8px">نشر</button><div id="feed" style="margin-top:14px">جاري التحميل...</div></div>';
+document.querySelector('nav').before(home);
+let homeBtn=document.createElement('button');
+homeBtn.innerHTML='🏠<br>الرئيسية';
+homeBtn.onclick=function(){show('home',this);};
+document.querySelector('nav').prepend(homeBtn);
+let fixChatHighlight=openChat;
+openChat=function(a,b){fixChatHighlight(a,b);document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));document.querySelectorAll('nav button')[2].classList.add('on');};
+postBtn.onclick=async()=>{
+let u=firebase.auth().currentUser;
+if(!u){alert('سجّل دخولك أول');return;}
+if(!postText.value.trim())return;
+await firebase.firestore().collection('posts').add({text:postText.value.trim(),name:(myProfile&&myProfile.name)||'طالب NEXA',uid:u.uid,likes:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+postText.value='';
+};
+window.likePost=async function(id){
+await firebase.firestore().collection('posts').doc(id).update({likes:firebase.firestore.FieldValue.increment(1)});
+};
+window.correctPost=async function(id){
+let t=prompt('اكتب التصحيح أو تعليقك:');if(!t)return;
+await firebase.firestore().collection('posts').doc(id).collection('comments').add({text:t,name:(myProfile&&myProfile.name)||'طالب NEXA',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+alert('✅ اتنشر تصحيحك');
+};
+function loadFeed(){
+firebase.firestore().collection('posts').orderBy('createdAt','desc').limit(30).onSnapshot(snap=>{
+let h='';
+snap.forEach(d=>{let x=d.data();
+h+='<div class="partner" style="align-items:flex-start"><div style="flex:1"><b>'+esc(x.name)+'</b><p style="color:#222;font-size:16px">'+esc(x.text)+'</p><button class="gray" onclick="likePost(\''+d.id+'\')">❤️ '+(x.likes||0)+'</button> <button class="gray" onclick="correctPost(\''+d.id+'\')">✏️ صحّح</button><div id="c-'+d.id+'"></div></div></div>';
+firebase.firestore().collection('posts').doc(d.id).collection('comments').orderBy('createdAt').get().then(cs=>{
+let ch='';cs.forEach(c=>{let y=c.data();ch+='<p style="background:#f0fdf4;padding:8px;border-radius:10px">✏️ <b>'+esc(y.name)+':</b> '+esc(y.text)+'</p>';});
+let el=document.getElementById('c-'+d.id);if(el)el.innerHTML=ch;
+});
+});
+feed.innerHTML=h||'لسه ما في منشورات، كن أول زول ينشر 👋';
+},e=>feed.textContent='⚠️ '+e.message);
+}
+setTimeout(loadFeed,1500);
 </script></body>
 </html>
