@@ -1919,4 +1919,78 @@ toolsMenu.style.display='none';
 lessonsPage.style.display='block';
 };
 document.getElementById('toolsList').appendChild(lessonsBtn);
+  </script><script>
+let botPage=document.createElement('div');
+botPage.style.cssText='display:none;position:fixed;inset:0;z-index:2200;background:#03251f;color:#fff;padding:20px;box-sizing:border-box;overflow:auto;padding-bottom:110px';
+botPage.innerHTML=`
+<button onclick="this.parentElement.style.display='none'" style="float:left;background:transparent;color:#fff;border:1px solid #12705a;border-radius:999px;padding:9px 16px">✕ إغلاق</button>
+<h2>🤖 محادثة تدريبية</h2>
+<p style="color:#9fe8d2">اكتب بالإنجليزي، وأنا أرد عليك وأصلح ليك:</p>
+<div id="botChat"></div>
+<div style="position:fixed;bottom:0;left:0;right:0;background:#03251f;padding:14px;display:flex;gap:10px;box-sizing:border-box">
+<input id="botInput" placeholder="Write in English..." style="flex:1;padding:14px 16px;border-radius:999px;border:1px solid #12705a;background:#06382d;color:#fff;direction:ltr">
+<button id="botSend" style="padding:14px 20px;border:0;border-radius:999px;background:#19d3a2;font-weight:bold">إرسال</button>
+</div>`;
+document.body.appendChild(botPage);
+
+function botBubble(text,me){
+let div=document.createElement('div');
+div.style.cssText='max-width:82%;padding:13px 16px;border-radius:20px;margin:10px 0;line-height:1.7;direction:ltr;text-align:left;'+
+(me?'background:#19d3a2;color:#03251f;margin-left:auto;border-bottom-right-radius:6px'
+:'background:#06382d;border:1px solid #12705a;border-bottom-left-radius:6px');
+div.textContent=text;
+document.getElementById('botChat').appendChild(div);
+botPage.scrollTop=botPage.scrollHeight;
+}
+
+let botStarted=false;
+let botBtn=document.createElement('button');
+botBtn.textContent='🤖 محادثة تدريبية';
+botBtn.style.cssText='width:100%;text-align:right;padding:16px;border:1px solid #12705a;border-radius:16px;background:#03251f;color:#fff;font-size:17px;font-weight:bold;margin:7px 0';
+botBtn.onclick=function(){
+toolsMenu.style.display='none';
+botPage.style.display='block';
+if(!botStarted){
+botStarted=true;
+botBubble('Hello! I am NexA 🤖 What is your name?',false);
+}
+};
+document.getElementById('toolsList').appendChild(botBtn);
+
+function botReply(text){
+let t=text.toLowerCase();
+let fix='';
+if(t.includes('i is'))fix='💡 Small fix: say "I am", not "I is".\n';
+if(t.includes('he go ')||t.endsWith('he go'))fix='💡 Small fix: "He goes", add s.\n';
+if(t.includes('yesterday')&&t.includes('go '))fix='💡 Small fix: yesterday = "went", not "go".\n';
+if(t.includes('my name is'))return fix+'Nice to meet you! 😊 Where are you from?';
+if(t.includes('from'))return fix+'Great! And what do you do? Are you a student?';
+if(t.includes('student'))return fix+'Wonderful! What do you study?';
+if(t.includes('hello')||t.includes('hi'))return fix+'Hello! How are you today?';
+if(t.includes('fine')||t.includes('good')||t.includes('great'))return fix+'I am happy to hear that! What did you do today?';
+if(t.includes('thank'))return fix+'You are welcome! 😊 Keep practicing every day.';
+if(t.includes('bye'))return fix+'Goodbye! See you tomorrow 👋';
+if(t.includes('learn english'))return fix+'Me too! Practice a little every day and you will be fluent.';
+if(t.includes('?'))return fix+'Good question! I am still learning too 🤖 Tell me more about you.';
+let replies=[
+'Interesting! Tell me more.',
+'Oh really? And then what happened?',
+'I see! What do you like to do in your free time?',
+'Nice! Do you have any hobbies?',
+'Great sentence! What is your favorite food?'
+];
+return fix+replies[Math.floor(Math.random()*replies.length)];
+}
+
+document.getElementById('botSend').onclick=function(){
+let input=document.getElementById('botInput');
+let text=input.value.trim();
+if(!text)return;
+botBubble(text,true);
+input.value='';
+setTimeout(function(){botBubble(botReply(text),false)},700);
+};
+document.getElementById('botInput').addEventListener('keydown',function(e){
+if(e.key==='Enter')document.getElementById('botSend').click();
+});
   </script></html>
