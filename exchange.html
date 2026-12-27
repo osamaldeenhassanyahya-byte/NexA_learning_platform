@@ -3689,4 +3689,41 @@ if(localStorage.getItem('nexa_dark')==='1'){
 document.body.classList.add('dark');
 darkBtn.innerHTML='☀️<br>نهاري';
 }
+</script><script>
+let voiceBox=document.createElement('div');
+voiceBox.style.cssText='display:none;position:fixed;inset:0;background:#000;z-index:999;flex-direction:column';
+voiceBox.innerHTML=
+'<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#111827;color:#fff">'+
+'<b id="voiceTitle">🎙️ غرفة مباشرة</b>'+
+'<button style="background:#ef4444;color:#fff;padding:10px 20px" onclick="leaveVoice()">📞 خروج</button></div>'+
+'<iframe id="voiceFrame" allow="camera; microphone; fullscreen; display-capture" '+
+'style="flex:1;border:0;width:100%"></iframe>';
+document.body.appendChild(voiceBox);
+
+window.joinVoice=function(id,title){
+let name=(myProfile&&myProfile.name)||'NexA Student';
+document.getElementById('voiceTitle').textContent='🎙️ '+title;
+document.getElementById('voiceFrame').src=
+'https://meet.jit.si/NexA-'+id+'-room'+
+'#userInfo.displayName="'+encodeURIComponent(name)+'"'+
+'&config.prejoinPageEnabled=false'+
+'&config.startWithVideoMuted=true';
+voiceBox.style.display='flex';
+};
+window.leaveVoice=function(){
+document.getElementById('voiceFrame').src='';
+voiceBox.style.display='none';
+};
+
+setInterval(function(){
+document.querySelectorAll('#roomList .partner').forEach(function(card,i){
+if(card.querySelector('.voiceBtn')||!rooms[i])return;
+let btn=document.createElement('button');
+btn.className='voiceBtn';
+btn.textContent='🎙️ صوت مباشر';
+btn.style.marginTop='6px';
+btn.onclick=function(){joinVoice(rooms[i].id,rooms[i].title)};
+card.querySelector('button').after(btn);
+});
+},1000);
 </script></html>
