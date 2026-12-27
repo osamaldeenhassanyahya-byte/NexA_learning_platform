@@ -1379,4 +1379,10 @@ installBtn.style.display='block';
 installBtn.onclick=function(){
 if(deferred){deferred.prompt();}
 };
+  </script><script>
+document.querySelectorAll('link[rel="manifest"]').forEach(function(l){l.remove()});
+let mf2=document.createElement('link');
+mf2.rel='manifest';
+mf2.href='exchange-manifest.json?v=2';
+document.head.appendChild(mf2);
   </script></html>
