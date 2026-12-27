@@ -2056,4 +2056,38 @@ toolsMenu2.style.display='none';
 toolsMenu2.onclick=function(e){
 if(e.target===toolsMenu2)toolsMenu2.style.display='none';
 };
+  </script><script>
+function botReply2(text){
+let t=text.toLowerCase();
+let fix='';
+if(t.includes('i is'))fix='💡 Small fix: say "I am", not "I is". ';
+if(t.includes('my name is'))return fix+'Nice to meet you! 😊 Where are you from?';
+if(t.includes('from'))return fix+'Great! Are you a student?';
+if(t.includes('student'))return fix+'Wonderful! What do you study?';
+if(t.includes('hello')||t.includes('hi'))return fix+'Hello! How are you today?';
+if(t.includes('fine')||t.includes('good')||t.includes('great'))return fix+'I am happy to hear that! What did you do today?';
+if(t.includes('thank'))return fix+'You are welcome! 😊';
+if(t.includes('bye'))return fix+'Goodbye! See you tomorrow 👋';
+let replies=[
+'Interesting! Tell me more.',
+'Oh really? And then what happened?',
+'I see! What do you like to do in your free time?',
+'Nice! Do you have any hobbies?',
+'Great sentence! What is your favorite food?'
+];
+return fix+replies[Math.floor(Math.random()*replies.length)];
+}
+
+let sendBtn=document.getElementById('botSend');
+let botIn=document.getElementById('botInput');
+sendBtn.onclick=function(){
+let text=botIn.value.trim();
+if(!text)return;
+botBubble(text,true);
+botIn.value='';
+setTimeout(function(){botBubble(botReply2(text),false)},700);
+};
+botIn.addEventListener('keydown',function(e){
+if(e.key==='Enter')sendBtn.click();
+});
   </script></html>
