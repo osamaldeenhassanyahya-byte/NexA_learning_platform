@@ -751,5 +751,35 @@ listeners.innerHTML=li||'<p style="color:#888">ما في مستمعين</p>';
 });
 };
 };
+                                                                           </script><script>
+setInterval(function(){
+let box=document.getElementById('roomBox');
+if(!box||!document.getElementById('speakers'))return;
+box.querySelectorAll('button').forEach(b=>{
+if(b.textContent.includes('عايز أتكلم')||b.textContent.includes('خروج من الغرفة'))b.style.display='none';
+});
+if(myProfile&&myProfile.avatar){
+box.querySelectorAll('#speakers div div, #listeners div div').forEach(c=>{
+if(c.textContent.trim()===(myProfile.name||'').charAt(0)&&!c.querySelector('img')){
+c.innerHTML='<img src="'+myProfile.avatar+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
+}
+});
+}
+},800);
+                                                                           </script><script>
+setInterval(function(){
+let box=document.getElementById('roomBox');
+if(!box||!document.getElementById('speakers'))return;
+box.querySelectorAll('button').forEach(b=>{
+if(b.textContent.includes('عايز أتكلم')||b.textContent.includes('خروج من الغرفة'))b.style.display='none';
+});
+if(myProfile&&myProfile.avatar){
+box.querySelectorAll('#speakers div div, #listeners div div').forEach(c=>{
+if(c.textContent.trim()===(myProfile.name||'').charAt(0)&&!c.querySelector('img')){
+c.innerHTML='<img src="'+myProfile.avatar+'" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';
+}
+});
+}
+},800);
                                                                            </script></body>
 </html>
