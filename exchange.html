@@ -3632,4 +3632,36 @@ i++;
 document.getElementById('boardList').innerHTML=
 h||'لسه ما في نقاط، العب التحدي وكن الأول 🏆';
 }
+  </script><script>
+window.voiceType=function(inputId){
+let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert('المتصفح ده ما بدعم الإدخال بالصوت، جرّب Chrome');return}
+let rec=new SR();
+rec.lang='en-US';
+rec.interimResults=false;
+let input=document.getElementById(inputId);
+input.placeholder='🎤 بتكلم هسي...';
+rec.onresult=function(e){
+input.value=e.results[0][0].transcript;
+input.placeholder='اكتب رسالتك...';
+};
+rec.onerror=function(){
+input.placeholder='اكتب رسالتك...';
+alert('ما سمعتك كويس، قرّب من المايك وجرّب تاني');
+};
+rec.start();
+};
+setInterval(function(){
+[['text'],['roomText']].forEach(function(pair){
+let input=document.getElementById(pair[0]);
+if(!input||document.getElementById('mic-'+pair[0]))return;
+let btn=document.createElement('button');
+btn.id='mic-'+pair[0];
+btn.className='gray';
+btn.textContent='🎤';
+btn.style.cssText='padding:12px 16px;font-size:18px';
+btn.onclick=function(){voiceType(pair[0])};
+input.after(btn);
+});
+},1000);
   </script></html>
