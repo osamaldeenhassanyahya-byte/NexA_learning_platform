@@ -633,5 +633,26 @@ customRooms.innerHTML=h||'<p style="color:#888">لسه ما في غرف من ا�
 });
 }
 setTimeout(loadCustomRooms,1500);
+</script><script>
+let joinBeforeWelcome=window.joinRoom;
+window.joinRoom=function(room){
+joinBeforeWelcome(room);
+let box=document.getElementById('roomBox');
+if(!box)return;
+let name=(myProfile&&myProfile.name)||'ضيفنا';
+let welcome=document.createElement('div');
+welcome.style.cssText='position:absolute;top:76px;right:12px;left:12px;background:#fff;border-radius:20px;padding:18px;z-index:10;box-shadow:0 8px 30px rgba(0,0,0,.35);text-align:center';
+welcome.innerHTML='<div style="font-size:42px">👋</div><h3 style="margin:6px">أهلاً بيك '+esc(name)+' في الغرفة 🎙️</h3><p style="color:#555;line-height:1.8">إنت هسي <b>مستمع</b>، اسمع الناس بتتكلم<br>عايز تتكلم؟ اضغط زر <b>رفع اليد ✋</b> تحت في شريط الغرفة<br>والمضيف حيديك الميكروفون</p><button id="welcomeOk" style="width:100%">فهمت، شكراً ✅</button>';
+box.appendChild(welcome);
+welcomeOk.onclick=function(){welcome.remove();};
+setTimeout(function(){if(welcome.parentElement)welcome.remove();},20000);
+let handHint=document.createElement('button');
+handHint.textContent='✋ عايز أتكلم';
+handHint.style.cssText='position:absolute;bottom:96px;right:12px;z-index:10;background:#ff9800;color:#fff;border-radius:999px;padding:12px 20px;font-size:16px;box-shadow:0 4px 16px rgba(0,0,0,.3)';
+handHint.onclick=function(){
+alert('✋ عشان ترفع يدك:\n\n1. اضغط زر النقاط الثلاثة ⋯ تحت في الغرفة\n2. اختار Raise your hand ✋\n3. استنى المضيف يديك الميكروفون 🎙️');
+};
+box.appendChild(handHint);
+};
 </script></body>
 </html>
