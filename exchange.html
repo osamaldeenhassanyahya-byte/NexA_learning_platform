@@ -2815,4 +2815,76 @@ if(match)s.voice=match;
 speechSynthesis.speak(s);
 });
 };
-</script></html>
+</script><script>
+aiHistory=[];
+askAI=async function(text){
+let key=(localStorage.getItem('nexa_gemini_key')||'').trim();
+if(!key)return 'اضغط زر 🔑 المفتاح والصق مفتاح Groq أول';
+aiHistory.push({role:'user',content:text});
+let langName=botLangs[botLang].name;
+let messages=[{role:'system',content:
+'You are NexA, a friendly tutor for a Sudanese learner. Reply ONLY in '+langName+
+'. Simple correct sentences, maximum 3. Always ask one follow-up question. '+
+'Correct mistakes gently starting with 💡. Remember the conversation.'
+}].concat(aiHistory.slice(-12));
+try{
+let r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+method:'POST',
+headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+body:JSON.stringify({
+model:'openai/gpt-oss-20b',
+reasoning_effort:'low',
+temperature:0.5,max_tokens:600,messages:messages
+})
+});
+let d=await r.json();
+if(d.choices && d.choices[0].message.content){
+let reply=d.choices[0].message.content.trim();
+aiHistory.push({role:'assistant',content:reply});
+return reply;
+}
+aiHistory.pop();
+return '⚠️ '+(d.error?d.error.message:'خطأ، جرّب تاني');
+}catch(e){
+aiHistory.pop();
+return '⚠️ ما في اتصال، جرّب تاني';
+}
+};
+
+playBotVoice=async function(text,lang){
+let key=(localStorage.getItem('nexa_gemini_key')||'').trim();
+let clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF💡⏳⚠️*#]/gu,'').trim();
+if(!clean)return;
+if(key && (lang==='en'||lang==='ar')){
+try{
+let r=await fetch('https://api.groq.com/openai/v1/audio/speech',{
+method:'POST',
+headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+body:JSON.stringify({
+model:lang==='ar'?'canopylabs/orpheus-arabic-saudi':'canopylabs/orpheus-v1-english',
+voice:lang==='ar'?'fahad':'tara',
+input:clean.slice(0,400),
+response_format:'wav'
+})
+});
+if(r.ok){
+let blob=await r.blob();
+voicePlayer.src=URL.createObjectURL(blob);
+voicePlayer.onended=function(){
+if(callActive)setTimeout(listenBot,400);
+};
+await voicePlayer.play();
+return;
+}
+}catch(e){}
+}
+speechSynthesis.cancel();
+let s=new SpeechSynthesisUtterance(clean);
+s.lang=botLangs[lang].voice;
+let match=speechSynthesis.getVoices().find(function(v){
+return v.lang && v.lang.startsWith(lang);
+});
+if(match)s.voice=match;
+speechSynthesis.speak(s);
+};
+  </script></html>
