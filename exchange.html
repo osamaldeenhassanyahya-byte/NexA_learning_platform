@@ -2688,4 +2688,83 @@ await new Promise(function(res){setTimeout(res,1200)});
 aiHistory.pop();
 return oldAskAI(text);
 };
-                  </script></html>
+                  </script><script>
+aiHistory=[];
+
+askAI=async function(text){
+let key=(localStorage.getItem('nexa_gemini_key')||'').trim();
+if(!key)return 'اضغط زر 🔑 المفتاح والصق مفتاحك أول';
+aiHistory.push({role:'user',content:text});
+let langName=botLangs[botLang].name;
+let contents=aiHistory.slice(-12).map(function(m){
+return {role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]};
+});
+let body=JSON.stringify({
+system_instruction:{parts:[{text:
+'You are NexA, a friendly tutor for a Sudanese learner. Reply ONLY in '+langName+
+'. Simple correct sentences, maximum 3. Always ask one follow-up question. '+
+'Correct mistakes gently starting with 💡. Remember the conversation.'
+}]},
+contents:contents,
+generationConfig:{temperature:0.5,maxOutputTokens:200}
+});
+for(let attempt=0;attempt<3;attempt++){
+try{
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key='+encodeURIComponent(key),{
+method:'POST',headers:{'Content-Type':'application/json'},body:body
+});
+let d=await r.json();
+if(d.candidates && d.candidates[0].content){
+let reply=d.candidates[0].content.parts.map(p=>p.text||'').join('').trim();
+aiHistory.push({role:'assistant',content:reply});
+return reply;
+}
+}catch(e){}
+await new Promise(function(res){setTimeout(res,2000)});
+}
+aiHistory.pop();
+return '⏳ السيرفر مشغول هسي، استنى ثواني واضغط إرسال تاني';
+};
+
+function pcmToWav(base64){
+let raw=atob(base64);
+let bytes=new Uint8Array(raw.length);
+for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+let buffer=new ArrayBuffer(44+bytes.length);
+let v=new DataView(buffer);
+function writeStr(off,s){for(let i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i))}
+writeStr(0,'RIFF');v.setUint32(4,36+bytes.length,true);
+writeStr(8,'WAVEfmt ');v.setUint32(16,16,true);
+v.setUint16(20,1,true);v.setUint16(22,1,true);
+v.setUint32(24,24000,true);v.setUint32(28,48000,true);
+v.setUint16(32,2,true);v.setUint16(34,16,true);
+writeStr(36,'data');v.setUint32(40,bytes.length,true);
+new Uint8Array(buffer,44).set(bytes);
+return URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
+}
+
+playBotVoice=async function(text,lang){
+let key=(localStorage.getItem('nexa_gemini_key')||'').trim();
+let clean=text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF💡⏳*#]/gu,'').trim();
+if(!key||!clean)return;
+try{
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key='+encodeURIComponent(key),{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+contents:[{parts:[{text:'Say in '+botLangs[lang].name+': '+clean}]}],
+generationConfig:{
+responseModalities:['AUDIO'],
+speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}
+}
+})
+});
+let d=await r.json();
+let audio=d.candidates[0].content.parts[0].inlineData.data;
+voicePlayer.src=pcmToWav(audio);
+voicePlayer.onended=function(){
+if(callActive)setTimeout(listenBot,400);
+};
+await voicePlayer.play();
+}catch(e){}
+};
+</script></html>
