@@ -852,4 +852,27 @@ firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())
 .catch(function(e){alert(e.message)});
 };
 document.getElementById('auth').appendChild(googleBtn);
+                               </script><script>
+let st=document.createElement('style');
+st.textContent=`
+body{background:radial-gradient(circle at 10% 0,#063b3a,transparent 45%),radial-gradient(circle at 100% 20%,#3b1470,transparent 45%),#050816!important;color:#fff!important}
+#auth{background:rgba(13,20,45,.82)!important;color:#fff!important;border:1px solid rgba(0,229,255,.35);border-radius:28px;padding:28px 22px!important;margin:24px auto!important;max-width:430px;box-shadow:0 0 35px rgba(0,229,255,.18);height:auto!important;min-height:0!important}
+#auth h2{color:#fff!important;text-align:center}
+#auth input{background:#0b1230!important;color:#fff!important;border:1px solid #26356e!important;border-radius:16px!important;padding:16px!important;width:100%;box-sizing:border-box;margin:8px 0}
+#auth input::placeholder{color:#9fb3ff}
+#auth button{width:100%;padding:16px!important;margin:8px 0!important;border-radius:999px!important;font-size:18px;font-weight:bold;border:0}
+`;
+document.head.appendChild(st);
+
+let head=document.createElement('div');
+head.innerHTML='<div style="text-align:center;font-size:58px">⬢</div><h1 style="text-align:center;margin:4px">لغات <span style="color:#00e5ff">NEXA</span></h1><p style="text-align:center;color:#b9c6ff">تعلّم، تواصل، واكتشف العالم</p>';
+let auth=document.getElementById('auth');
+auth.prepend(head);
+
+auth.querySelectorAll('button').forEach(function(b){
+let t=b.textContent;
+if(t.includes('قوقل')){b.style.background='#fff';b.style.color='#222'}
+else if(t.includes('عندي')||t.includes('دخول')){b.style.background='transparent';b.style.color='#fff';b.style.border='1px solid #7b5cff'}
+else{b.style.background='linear-gradient(90deg,#00e5c7,#2979ff)';b.style.color='#04101f'}
+});
                                </script></html>
