@@ -1879,4 +1879,44 @@ toolsMenu.style.display='none';
 toolsMenu.onclick=function(e){
 if(e.target===toolsMenu)toolsMenu.style.display='none';
 };
+  </script><script>
+let lessons=[
+{title:'المضارع البسيط',body:'للعادات اليومية:\nI drink coffee every day\nShe drinks coffee every day\nلاحظ حرف s مع he / she / it'},
+{title:'الماضي البسيط',body:'لحاجة حصلت وخلصت:\nI visited Khartoum yesterday\nأغلب الأفعال بنضيف ليها ed'},
+{title:'المستقبل بـ will',body:'I will travel tomorrow\nسأسافر بكرة\nwill + الفعل بدون أي إضافة'},
+{title:'الأسئلة بـ Do / Does',body:'Do you speak English?\nDoes he speak English?\nDoes مع he / she / it'},
+{title:'a / an / the',body:'a book = كتاب (أي كتاب)\nan apple = تفاحة (قبل صوت متحرك)\nthe book = الكتاب المعروف'},
+{title:'حروف الجر in / on / at',body:'in the morning\non Monday\nat 7 o\'clock'}
+];
+
+let lessonsPage=document.createElement('div');
+lessonsPage.style.cssText='display:none;position:fixed;inset:0;z-index:2200;background:#03251f;color:#fff;padding:20px;box-sizing:border-box;overflow:auto;padding-bottom:100px';
+lessonsPage.innerHTML=`
+<button onclick="this.parentElement.style.display='none'" style="float:left;background:transparent;color:#fff;border:1px solid #12705a;border-radius:999px;padding:9px 16px">✕ إغلاق</button>
+<h2>📚 دروس قصيرة</h2>
+<div id="lessonsList"></div>`;
+document.body.appendChild(lessonsPage);
+
+let lessonsList=document.getElementById('lessonsList');
+lessons.forEach(function(lesson){
+let card=document.createElement('div');
+card.style.cssText='background:#06382d;border:1px solid #12705a;border-radius:18px;padding:16px;margin:12px 0;cursor:pointer';
+card.innerHTML='<b style="font-size:18px">'+lesson.title+'</b><span style="float:left;color:#37e6b8">›</span>'+
+'<div style="display:none;color:#c9f5e6;white-space:pre-line;margin-top:12px;line-height:1.9;direction:ltr;text-align:left"></div>';
+let body=card.querySelector('div');
+body.textContent=lesson.body;
+card.onclick=function(){
+body.style.display=body.style.display==='none'?'block':'none';
+};
+lessonsList.appendChild(card);
+});
+
+let lessonsBtn=document.createElement('button');
+lessonsBtn.textContent='📚 دروس قصيرة';
+lessonsBtn.style.cssText='width:100%;text-align:right;padding:16px;border:1px solid #12705a;border-radius:16px;background:#03251f;color:#fff;font-size:17px;font-weight:bold;margin:7px 0';
+lessonsBtn.onclick=function(){
+toolsMenu.style.display='none';
+lessonsPage.style.display='block';
+};
+document.getElementById('toolsList').appendChild(lessonsBtn);
   </script></html>
