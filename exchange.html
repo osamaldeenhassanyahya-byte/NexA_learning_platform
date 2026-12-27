@@ -1168,4 +1168,19 @@ feed.appendChild(card);
 });
 if(snap.empty)feed.innerHTML='<p style="color:#9fe8d2">لسة ما في حالات 📸</p>';
 });
+                               </script><script>
+let momentsTab=document.createElement('button');
+momentsTab.innerHTML='<svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span style="font-size:13px">الحالات</span>';
+momentsTab.style.cssText='display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;padding:9px 4px;border:0;border-radius:18px;background:transparent;color:#c8f5e6';
+momentsTab.onclick=openMoments2;
+
+function placeMomentsTab(){
+if(document.body.contains(momentsTab))return;
+document.querySelectorAll('button,a').forEach(function(e){
+if(e.textContent.includes('بروفايلي') && !document.body.contains(momentsTab)){
+e.parentElement.insertBefore(momentsTab,e);
+}
+});
+}
+placeMomentsTab(); setInterval(placeMomentsTab,800);
                                </script></html>
