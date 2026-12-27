@@ -468,5 +468,26 @@ box.innerHTML=n?h:'<p>لسه ما في شريك مناسب، شيل علامة �
 }catch(e){box.textContent='⚠️ '+e.message;}
 };
 setTimeout(loadPartners,2200);
+  </script><script>
+window.saveProfile=async function(){
+let u=firebase.auth().currentUser;
+let msgEl=document.getElementById('msg');
+if(!u){msgEl.textContent='⚠️ سجّل دخولك أول';alert('سجّل دخولك أول');return;}
+try{
+let data={
+name:document.getElementById('name').value.trim()||'طالب NEXA',
+native:document.getElementById('native').value,
+learning:document.getElementById('learn').value,
+level:document.getElementById('level').value,
+bio:document.getElementById('bio')?document.getElementById('bio').value.trim():'',
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+};
+await firebase.firestore().collection('languageProfiles').doc(u.uid).set(data,{merge:true});
+myProfile={...(myProfile||{}),...data};
+msgEl.textContent='✅ اتحفظ بروفايلك';
+alert('✅ اتحفظ بروفايلك');
+loadPartners();
+}catch(e){msgEl.textContent='⚠️ '+e.message;alert('⚠️ '+e.message);}
+};
   </script></body>
 </html>
