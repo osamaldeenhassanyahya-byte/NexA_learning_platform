@@ -3520,4 +3520,46 @@ createdAt:firebase.firestore.FieldValue.serverTimestamp()
 document.getElementById('roomText').addEventListener('keydown',function(e){
 if(e.key==='Enter')sendRoomMsg();
 });
-                                      </script></html>
+                                      </script><script>
+window.translatePost=async function(btn){
+let card=btn.closest('.partner');
+let p=card.querySelector('p[style*="16px"]')||card.querySelectorAll('p')[0];
+let text=p.textContent.trim();
+let to=/[\u0600-\u06FF]/.test(text)?'en':'ar';
+btn.textContent='⏳';
+let r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+to+'&dt=t&q='+encodeURIComponent(text));
+let d=await r.json();
+let t='';d[0].forEach(function(x){if(x[0])t+=x[0]});
+let out=card.querySelector('.postTrans');
+if(!out){
+out=document.createElement('p');
+out.className='postTrans';
+out.style.cssText='background:#eefbf5;color:#007a55;padding:10px;border-radius:12px';
+p.after(out);
+}
+out.textContent='🌐 '+t;
+btn.textContent='🌐 ترجمة';
+};
+window.speakPost=function(btn){
+let card=btn.closest('.partner');
+let p=card.querySelector('p[style*="16px"]')||card.querySelectorAll('p')[0];
+let text=p.textContent.trim();
+speechSynthesis.cancel();
+let s=new SpeechSynthesisUtterance(text);
+s.lang=/[\u0600-\u06FF]/.test(text)?'ar-SA':'en-US';
+s.rate=0.92;
+speechSynthesis.speak(s);
+};
+setInterval(function(){
+document.querySelectorAll('#feed .partner').forEach(function(card){
+if(card.querySelector('.postTools'))return;
+let row=document.createElement('div');
+row.className='postTools';
+row.style.cssText='margin-top:8px;display:flex;gap:8px';
+row.innerHTML=
+'<button class="gray" style="padding:8px 14px;font-size:13px" onclick="translatePost(this)">🌐 ترجمة</button>'+
+'<button class="gray" style="padding:8px 14px;font-size:13px" onclick="speakPost(this)">🔊 نطق</button>';
+card.appendChild(row);
+});
+},1000);
+  </script></html>
