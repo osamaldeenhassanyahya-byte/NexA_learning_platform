@@ -883,4 +883,16 @@ a.style.setProperty('background','linear-gradient(180deg,#0a2e3f,#12082e)','impo
 a.querySelectorAll('div,section,form').forEach(function(e){
 e.style.setProperty('background','transparent','important');
 });
+                               </script><script>
+let a2=document.getElementById('auth');
+document.body.style.setProperty('margin','0','important');
+a2.style.setProperty('margin','0 auto','important');
+a2.style.setProperty('min-height','100vh','important');
+a2.style.setProperty('box-sizing','border-box','important');
+a2.querySelectorAll('h1,h2,p').forEach(function(e){
+if(!a2.children[0].contains(e)) e.style.display='none';
+});
+a2.querySelectorAll('*').forEach(function(e){
+if(e.children.length==0 && e.textContent.trim()=='🌍') e.style.display='none';
+});
                                </script></html>
