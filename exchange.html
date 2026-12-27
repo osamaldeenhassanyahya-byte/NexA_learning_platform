@@ -2887,4 +2887,123 @@ return v.lang && v.lang.startsWith(lang);
 if(match)s.voice=match;
 speechSynthesis.speak(s);
 };
+  </script><script>
+let obLangs=['العربية','English','Français','Español','Türkçe','Deutsch','Italiano','Português','Русский','中文','日本語','한국어','हिन्दी','اردو'];
+let obCountries=['السودان','مصر','السعودية','الإمارات','المغرب','الجزائر','تونس','الأردن','فلسطين','العراق','اليمن','ليبيا','أمريكا','بريطانيا','فرنسا','ألمانيا','تركيا','إسبانيا','إيطاليا','الصين','اليابان','كوريا','الهند','باكستان','البرازيل','روسيا','أخرى'];
+let obInterests=['⚽ كورة','🎵 موسيقى','🎬 أفلام','📚 قراءة','✈️ سفر','🍔 أكل','💻 تقنية','🎮 ألعاب','📸 تصوير','🏋️ رياضة'];
+let obStep=0,obData={interests:[]};
+
+let ob=document.createElement('div');
+ob.id='onboard';
+ob.style.cssText='display:none;position:fixed;inset:0;background:#f5f6f8;z-index:999;overflow:auto;padding:22px';
+document.body.appendChild(ob);
+
+function obOptions(list,field){
+return list.map(function(x){
+return '<button class="gray" style="margin:5px;padding:12px 18px" onclick="obPick(\''+field+'\',\''+x+'\')">'+x+'</button>';
+}).join('');
+}
+window.obPick=function(field,value){obData[field]=value;obStep++;obRender()};
+window.obToggle=function(x,btn){
+let i=obData.interests.indexOf(x);
+if(i>=0){obData.interests.splice(i,1);btn.style.background='#eef2f1';btn.style.color='#333'}
+else{obData.interests.push(x);btn.style.background='#00b578';btn.style.color='#fff'}
+};
+window.obNext=function(){
+if(obStep===0){
+obData.name=document.getElementById('obName').value.trim();
+obData.photo=document.getElementById('obPhoto').value.trim();
+if(!obData.name){alert('اكتب اسمك');return}
+}
+obStep++;obRender();
+};
+window.obBack=function(){if(obStep>0)obStep--;obRender()};
+
+function obRender(){
+let titles=['👋 عرّف بنفسك','🌍 إنت من وين؟','🗣️ لغتك الأم شنو؟','🎯 عايز تتعلم ياتو لغة؟','📊 مستواك فيها؟','❤️ اهتماماتك شنو؟'];
+let body='';
+if(obStep===0)body=
+'<input id="obName" placeholder="اسمك" value="'+(obData.name||'')+'" style="width:100%;padding:15px;border-radius:14px;border:1px solid #ddd;margin-bottom:12px;font-size:17px">'+
+'<input id="obPhoto" placeholder="رابط صورتك (اختياري)" value="'+(obData.photo||'')+'" style="width:100%;padding:15px;border-radius:14px;border:1px solid #ddd;font-size:17px">'+
+'<button style="width:100%;margin-top:16px;padding:15px" onclick="obNext()">التالي</button>';
+if(obStep===1)body=obOptions(obCountries,'country');
+if(obStep===2)body=obOptions(obLangs,'native');
+if(obStep===3)body=obOptions(obLangs.filter(function(l){return l!==obData.native}),'target');
+if(obStep===4)body=obOptions(['مبتدئ 🌱','متوسط 🌿','متقدم 🌳','طليق 🔥'],'level');
+if(obStep===5)body=obInterests.map(function(x){
+return '<button class="gray" style="margin:5px;padding:12px 18px" onclick="obToggle(\''+x+'\',this)">'+x+'</button>';
+}).join('')+'<button style="width:100%;margin-top:18px;padding:15px" onclick="obFinish()">✅ خلصت، وريني شركائي</button>';
+
+ob.innerHTML='<div style="max-width:520px;margin:auto">'+
+'<div style="height:8px;background:#e5e7eb;border-radius:99px;margin-bottom:24px">'+
+'<div style="height:100%;width:'+((obStep+1)/6*100)+'%;background:#00b578;border-radius:99px"></div></div>'+
+'<h2 style="color:#222">'+titles[obStep]+'</h2><div>'+body+'</div>'+
+(obStep>0?'<button class="gray" style="margin-top:20px;padding:12px 22px" onclick="obBack()">رجوع</button>':'')+
+'</div>';
+}
+
+window.obFinish=async function(){
+let u=firebase.auth().currentUser;
+if(!u){alert('سجّل دخولك أول');return}
+obData.uid=u.uid;obData.updatedAt=Date.now();
+await firebase.firestore().collection('users').doc(u.uid).set(obData,{merge:true});
+myProfile=Object.assign(myProfile||{},obData);
+ob.style.display='none';
+show('matchPage',document.getElementById('matchBtn'));
+loadMatches();
+};
+
+let matchPage=document.createElement('section');
+matchPage.id='matchPage';matchPage.className='page';
+matchPage.innerHTML='<div class="card"><h2>🤝 شركاء مناسبين ليك</h2>'+
+'<p style="color:#888">ناس لغتهم الأم هي العايز تتعلمها، وعايزين يتعلموا لغتك</p>'+
+'<div id="matchList">جاري البحث...</div></div>';
+document.querySelector('nav').before(matchPage);
+
+let matchBtn=document.createElement('button');
+matchBtn.id='matchBtn';
+matchBtn.innerHTML='🤝<br>شركائي';
+matchBtn.onclick=function(){show('matchPage',this);loadMatches()};
+document.querySelector('nav').prepend(matchBtn);
+
+async function loadMatches(){
+let u=firebase.auth().currentUser;
+let list=document.getElementById('matchList');
+if(!u){list.innerHTML='سجّل دخولك أول';return}
+let me=myProfile;
+if(!me||!me.native||!me.target){
+let doc=await firebase.firestore().collection('users').doc(u.uid).get();
+me=doc.exists?doc.data():null;
+if(me)myProfile=Object.assign(myProfile||{},me);
+}
+if(!me||!me.native||!me.target){
+list.innerHTML='<button style="width:100%;padding:15px" onclick="obStep=0;ob.style.display=\'block\';obRender()">✨ أكمل إنشاء حسابك</button>';
+return;
+}
+let snap=await firebase.firestore().collection('users')
+.where('native','==',me.target)
+.where('target','==',me.native).get();
+let h='';
+snap.forEach(function(d){
+let x=d.data();
+if(d.id===u.uid)return;
+h+='<div class="partner">'+
+(x.photo?'<img src="'+x.photo+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover">':'')+
+'<div style="flex:1"><b>'+esc(x.name||'طالب NexA')+'</b>'+
+'<p>🌍 '+(x.country||'')+' · 🗣️ '+x.native+' ← 🎯 '+x.target+' ('+(x.level||'')+')</p>'+
+'<p>'+((x.interests||[]).join(' '))+'</p></div>'+
+'<button onclick="openChat(\''+d.id+'\',\''+esc(x.name||'')+'\')">💬 محادثة</button></div>';
+});
+list.innerHTML=h||'لسه ما في شريك مطابق، أول ما يسجل زول مناسب حيظهر هنا 🤝';
+}
+
+firebase.auth().onAuthStateChanged(async function(u){
+if(!u)return;
+let doc=await firebase.firestore().collection('users').doc(u.uid).get();
+let data=doc.exists?doc.data():{};
+myProfile=Object.assign(myProfile||{},data);
+if(!data.native||!data.target){
+obStep=0;ob.style.display='block';obRender();
+}
+});
   </script></html>
