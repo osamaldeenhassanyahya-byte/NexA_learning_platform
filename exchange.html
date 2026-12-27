@@ -3203,4 +3203,63 @@ h+='<div class="partner">'+
 });
 list.innerHTML=h||'لسه ما في شريك مطابق، أول ما يسجل زول مناسب حيظهر هنا 🤝';
 };
-</script></html>
+</script><script>
+let notifPage=document.createElement('section');
+notifPage.id='notifPage';notifPage.className='page';
+notifPage.innerHTML='<div class="card"><h2>🔔 الإشعارات</h2><div id="notifList">جاري التحميل...</div></div>';
+document.querySelector('nav').before(notifPage);
+
+let notifBtn=document.createElement('button');
+notifBtn.innerHTML='🔔<br>إشعارات';
+notifBtn.onclick=function(){
+show('notifPage',this);
+notifBtn.innerHTML='🔔<br>إشعارات';
+loadNotifs();
+};
+document.querySelector('nav').appendChild(notifBtn);
+
+let notifItems=[];
+function renderNotifs(){
+let list=document.getElementById('notifList');
+if(!notifItems.length){
+list.innerHTML='لسه ما في إشعارات، انشر منشور وخلي الناس تصحح ليك ✏️';
+return;
+}
+list.innerHTML=notifItems
+.sort(function(a,b){return b.time-a.time})
+.map(function(n){
+return '<div class="partner"><div style="flex:1">'+
+'<b>'+esc(n.name)+'</b><p style="color:#222">'+esc(n.text)+'</p>'+
+'<p>على منشورك: '+esc(n.post.slice(0,60))+'</p></div></div>';
+}).join('');
+}
+function loadNotifs(){renderNotifs()}
+
+firebase.auth().onAuthStateChanged(function(u){
+if(!u)return;
+firebase.firestore().collection('posts').where('uid','==',u.uid)
+.onSnapshot(function(snap){
+notifItems=[];
+snap.forEach(function(post){
+let p=post.data();
+firebase.firestore().collection('posts').doc(post.id)
+.collection('comments').orderBy('createdAt','desc')
+.onSnapshot(function(cs){
+notifItems=notifItems.filter(function(n){return n.postId!==post.id});
+cs.forEach(function(c){
+let y=c.data();
+notifItems.push({
+postId:post.id,
+name:y.name||'طالب NexA',
+text:y.text||'',
+post:p.text||'',
+time:y.createdAt?y.createdAt.toMillis():Date.now()
+});
+});
+if(notifItems.length)notifBtn.innerHTML='🔔<br>إشعارات ('+notifItems.length+')';
+renderNotifs();
+});
+});
+});
+});
+  </script></html>
