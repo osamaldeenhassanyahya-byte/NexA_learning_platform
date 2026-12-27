@@ -3604,4 +3604,32 @@ show('home',document.querySelectorAll('nav button')[1]);
 postText.value='Today I learned the word "'+dw.w+'". ';
 postText.focus();
 };
+  </script><script>
+let boardPage=document.createElement('section');
+boardPage.id='boardPage';boardPage.className='page';
+boardPage.innerHTML='<div class="card"><h2>🏆 المتصدرين</h2><div id="boardList">جاري التحميل...</div></div>';
+document.querySelector('nav').before(boardPage);
+let boardBtn=document.createElement('button');
+boardBtn.innerHTML='🏆<br>الأوائل';
+boardBtn.onclick=function(){show('boardPage',this);loadBoard()};
+document.querySelector('nav').appendChild(boardBtn);
+
+async function loadBoard(){
+let snap=await firebase.firestore().collection('users')
+.orderBy('points','desc').limit(20).get();
+let medals=['🥇','🥈','🥉'];
+let h='',i=0;
+snap.forEach(function(d){
+let x=d.data();
+h+='<div class="partner"><div style="font-size:26px;width:44px;text-align:center">'+
+(medals[i]||(i+1))+'</div>'+
+(x.photo?'<img src="'+x.photo+'" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'')+
+'<div style="flex:1"><b>'+esc(x.name||'طالب NexA')+'</b>'+
+'<p>🌍 '+(x.country||'—')+' · 🔥 '+(x.streak||0)+' يوم</p></div>'+
+'<b style="color:#00b578">⭐ '+(x.points||0)+'</b></div>';
+i++;
+});
+document.getElementById('boardList').innerHTML=
+h||'لسه ما في نقاط، العب التحدي وكن الأول 🏆';
+}
   </script></html>
