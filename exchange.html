@@ -1680,4 +1680,87 @@ alert('اتنشر ✅ سلسلتك زادت 🔥');
 challengePage.style.display='none';
 });
 };
-  </script></html>
+  </script><script>
+let cardsBtn=document.createElement('button');
+cardsBtn.textContent='🎴 بطاقات';
+cardsBtn.style.cssText='position:fixed;bottom:350px;left:16px;z-index:1500;padding:13px 18px;border:0;border-radius:999px;background:#0a4a3a;color:#fff;font-weight:bold;border:1px solid #19d3a2;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+document.body.appendChild(cardsBtn);
+
+let cardsPage=document.createElement('div');
+cardsPage.style.cssText='display:none;position:fixed;inset:0;z-index:2200;background:#03251f;color:#fff;padding:20px;box-sizing:border-box;overflow:auto';
+cardsPage.innerHTML=`
+<button onclick="this.parentElement.style.display='none'" style="float:left;background:transparent;color:#fff;border:1px solid #12705a;border-radius:999px;padding:9px 16px">✕ إغلاق</button>
+<h2>🎴 بطاقات المراجعة</h2>
+<p id="cardsCount" style="color:#9fe8d2"></p>
+<div id="flashCard" style="background:#06382d;border:2px solid #19d3a2;border-radius:26px;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:20px;text-align:center;margin:20px 0">
+<div id="cardWord" style="font-size:34px;font-weight:bold"></div>
+<div id="cardHint" style="color:#9fe8d2;margin-top:14px">اضغط عشان تشوف المعنى 👆</div>
+</div>
+<div style="display:flex;gap:12px">
+<button id="cardKnow" style="flex:1;padding:15px;border:0;border-radius:16px;background:#19d3a2;font-weight:bold;font-size:16px">✅ عرفتها</button>
+<button id="cardAgain" style="flex:1;padding:15px;border:0;border-radius:16px;background:#7a3a1f;color:#fff;font-weight:bold;font-size:16px">🔁 لسة</button>
+</div>
+<button id="cardSpeak" style="width:100%;padding:13px;border:1px solid #12705a;border-radius:16px;background:transparent;color:#fff;font-weight:bold;margin-top:12px">🔊 اسمع النطق</button>`;
+document.body.appendChild(cardsPage);
+
+let myCards=[],cardIndex=0,cardFlipped=false,knownCount=0;
+
+cardsBtn.onclick=function(){
+cardsPage.style.display='block';
+let u=firebase.auth().currentUser;
+if(!u){document.getElementById('cardWord').textContent='سجل دخول أول';return}
+firebase.firestore().collection('users').doc(u.uid)
+.collection('words').limit(50).get().then(function(snap){
+myCards=[];
+snap.forEach(function(d){myCards.push(d.data())});
+myCards.sort(function(){return Math.random()-0.5});
+cardIndex=0;knownCount=0;
+showCard();
+});
+};
+
+function showCard(){
+cardFlipped=false;
+let count=document.getElementById('cardsCount');
+if(!myCards.length){
+document.getElementById('cardWord').textContent='ما عندك كلمات محفوظة';
+document.getElementById('cardHint').textContent='احفظ كلمات من القاموس أول 📖';
+count.textContent='';
+return;
+}
+if(cardIndex>=myCards.length){
+document.getElementById('cardWord').textContent='🎉 خلصت!';
+document.getElementById('cardHint').textContent=
+'عرفت '+knownCount+' من '+myCards.length;
+count.textContent='';
+return;
+}
+count.textContent='بطاقة '+(cardIndex+1)+' من '+myCards.length;
+document.getElementById('cardWord').textContent=myCards[cardIndex].word;
+document.getElementById('cardHint').textContent='اضغط عشان تشوف المعنى 👆';
+}
+
+document.getElementById('flashCard').onclick=function(){
+if(cardIndex>=myCards.length||!myCards.length)return;
+cardFlipped=!cardFlipped;
+document.getElementById('cardWord').textContent=
+cardFlipped?myCards[cardIndex].trans:myCards[cardIndex].word;
+document.getElementById('cardHint').textContent=
+cardFlipped?'ده المعنى ✅':'اضغط عشان تشوف المعنى 👆';
+};
+
+document.getElementById('cardKnow').onclick=function(){
+knownCount++;cardIndex++;showCard();
+};
+document.getElementById('cardAgain').onclick=function(){
+if(cardIndex<myCards.length)myCards.push(myCards[cardIndex]);
+cardIndex++;showCard();
+};
+document.getElementById('cardSpeak').onclick=function(){
+if(cardIndex>=myCards.length)return;
+let w=myCards[cardIndex].word;
+let s=new SpeechSynthesisUtterance(w);
+s.lang=/[\u0600-\u06FF]/.test(w)?'ar':'en-US';
+speechSynthesis.speak(s);
+};
+</script></html>
