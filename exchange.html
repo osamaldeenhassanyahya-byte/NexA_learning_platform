@@ -1613,4 +1613,71 @@ box.appendChild(div);
 }).catch(function(){});
 });
 }
+  </script><script>
+let challenges=[
+'عرّف بنفسك في 3 جمل',
+'اوصف يومك أمس',
+'اتكلم عن أكتر أكلة بتحبها',
+'اوصف مدينتك لزول غريب',
+'شنو خطتك لبكرة؟',
+'اتكلم عن هوايتك المفضلة',
+'اوصف عائلتك',
+'شنو حلمك في المستقبل؟',
+'احكي موقف مضحك حصل ليك',
+'اوصف الطقس الليلة'
+];
+let todayIndex=Math.floor(Date.now()/86400000)%challenges.length;
+
+let challengeBtn=document.createElement('button');
+challengeBtn.textContent='🔥 تحدي اليوم';
+challengeBtn.style.cssText='position:fixed;bottom:230px;left:16px;z-index:1500;padding:13px 18px;border:0;border-radius:999px;background:#ff7a1a;color:#fff;font-weight:bold;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+document.body.appendChild(challengeBtn);
+
+let challengePage=document.createElement('div');
+challengePage.style.cssText='display:none;position:fixed;inset:0;z-index:2200;background:#03251f;color:#fff;padding:20px;box-sizing:border-box;overflow:auto';
+challengePage.innerHTML=`
+<button onclick="this.parentElement.style.display='none'" style="float:left;background:transparent;color:#fff;border:1px solid #12705a;border-radius:999px;padding:9px 16px">✕ إغلاق</button>
+<h2>🔥 تحدي اليوم</h2>
+<p id="streakText" style="color:#ffb26b;font-weight:bold"></p>
+<div style="background:#06382d;border:1px solid #12705a;border-radius:20px;padding:20px;margin:18px 0;font-size:20px">
+${challenges[todayIndex]}
+</div>
+<p style="color:#9fe8d2">اكتب إجابتك باللغة البتتعلمها، وحتتنشر في اللحظات عشان شريكك يصححها ليك:</p>
+<textarea id="challengeText" rows="5" placeholder="اكتب هنا..." style="width:100%;box-sizing:border-box;padding:14px;border-radius:16px;border:1px solid #12705a;background:#06382d;color:#fff;font-size:16px"></textarea>
+<button id="challengeSend" style="width:100%;padding:15px;border:0;border-radius:16px;background:#19d3a2;font-weight:bold;font-size:16px;margin-top:14px">نشر التحدي ✅</button>`;
+document.body.appendChild(challengePage);
+
+challengeBtn.onclick=function(){
+challengePage.style.display='block';
+let u=firebase.auth().currentUser;
+if(u){
+firebase.firestore().collection('users').doc(u.uid).get().then(function(doc){
+let d=doc.exists?doc.data():{};
+document.getElementById('streakText').textContent=
+'🔥 سلسلتك: '+(d.streak||0)+' يوم';
+});
+}
+};
+
+document.getElementById('challengeSend').onclick=function(){
+let u=firebase.auth().currentUser;
+let text=document.getElementById('challengeText').value.trim();
+if(!u){alert('سجل دخول أول');return}
+if(!text){alert('اكتب إجابتك أول');return}
+let today=new Date().toDateString();
+firebase.firestore().collection('moments').add({
+uid:u.uid,name:u.displayName||'مستخدم',avatar:u.photoURL||'',
+text:'🔥 تحدي اليوم: '+challenges[todayIndex]+'\n'+text,
+likes:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+let ref=firebase.firestore().collection('users').doc(u.uid);
+ref.get().then(function(doc){
+let d=doc.exists?doc.data():{};
+if(d.lastChallenge!==today){
+ref.set({streak:(d.streak||0)+1,lastChallenge:today},{merge:true});
+}
+alert('اتنشر ✅ سلسلتك زادت 🔥');
+challengePage.style.display='none';
+});
+};
   </script></html>
