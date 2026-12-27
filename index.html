@@ -79,5 +79,11 @@ let x=document.getElementById('lessons');
 x.hidden=!x.hidden;
 }
 </script>
-</body>
+<script>
+let exchangeBtn=document.createElement('a');
+exchangeBtn.href='exchange.html';
+exchangeBtn.innerHTML='🌍 تبادل اللغات 🎙️<br><small style="font-weight:normal;font-size:14px">اتكلم مع طلاب من دول تانية وادخل الغرف الصوتية</small>';
+exchangeBtn.style.cssText='display:block;background:linear-gradient(135deg,#00b578,#007a52);color:#fff;text-align:center;padding:18px;border-radius:20px;font-size:19px;font-weight:bold;text-decoration:none;margin:14px';
+document.body.prepend(exchangeBtn);
+</script></body>
 </html>
