@@ -1183,4 +1183,26 @@ e.parentElement.insertBefore(momentsTab,e);
 });
 }
 placeMomentsTab(); setInterval(placeMomentsTab,800);
+                               </script><script>
+let logoSrc='image_9bb690211c67.webp.webp';
+let fav=document.createElement('link');
+fav.rel='icon'; fav.href=logoSrc;
+document.head.appendChild(fav);
+document.title='NexA | تبادل اللغات';
+
+let logoImg=document.createElement('img');
+logoImg.src=logoSrc;
+logoImg.style.cssText='display:block;width:170px;height:170px;object-fit:cover;border-radius:34px;margin:22px auto 6px;box-shadow:0 10px 34px rgba(25,211,162,.35)';
+
+function placeLogo(){
+if(document.body.contains(logoImg))return;
+let heads=document.querySelectorAll('h1,h2');
+for(let h of heads){
+if(h.textContent.includes('NexA')||h.textContent.includes('تبادل اللغات')){
+h.parentElement.insertBefore(logoImg,h);
+return;
+}
+}
+}
+placeLogo(); setInterval(placeLogo,800);
                                </script></html>
