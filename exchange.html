@@ -1285,4 +1285,16 @@ b.style.cssText='background:transparent;border:0;color:#37e6b8;font-weight:bold;
 }
 });
 },700);
+  </script><script>
+document.addEventListener('click',function(e){
+let t=e.target.textContent||'';
+if(t.includes('الشركاء') && e.clientY>window.innerHeight-220){
+if(typeof partnersPage!=='undefined'){
+partnersPage.style.display='block';
+loadPartners();
+}else{
+alert('كود الشركاء الأساسي ما موجود');
+}
+}
+},true);
   </script></html>
