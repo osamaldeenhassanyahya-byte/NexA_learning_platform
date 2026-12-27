@@ -1545,4 +1545,72 @@ e.style.display='none';
 }
 });
 },600);
+  </script><script>
+let profilePage=document.createElement('div');
+profilePage.style.cssText='display:none;position:fixed;inset:0;z-index:2000;background:#03251f;color:#fff;overflow:auto;padding:18px;box-sizing:border-box;padding-bottom:100px';
+document.body.appendChild(profilePage);
+
+document.addEventListener('click',function(e){
+let t=(e.target.textContent||'').trim();
+if(t.includes('أنا') && t.length<20 && e.clientY>window.innerHeight-220){
+e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+profilePage.style.display='block';
+loadProfile();
+}
+},true);
+
+function loadProfile(){
+let u=firebase.auth().currentUser;
+if(!u){profilePage.innerHTML='<p>سجل دخول أول</p>';return}
+firebase.firestore().collection('users').doc(u.uid).get().then(function(doc){
+let d=doc.exists?doc.data():{};
+profilePage.innerHTML=`
+<button onclick="this.parentElement.style.display='none'" style="float:left;background:transparent;color:#fff;border:1px solid #12705a;border-radius:999px;padding:9px 16px">✕ إغلاق</button>
+<div style="text-align:center;margin-top:20px">
+<img src="${u.photoURL||logoSrc}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #19d3a2">
+<h2 style="margin:12px 0 4px">${u.displayName||'مستخدم NexA'}</h2>
+<p style="color:#9fe8d2;margin:0">${u.email||''}</p>
+</div>
+<div style="background:#06382d;border:1px solid #12705a;border-radius:20px;padding:16px;margin:20px 0">
+<label>لغتي الأم</label>
+<select id="nativeLang" style="width:100%;padding:12px;border-radius:12px;margin:8px 0 14px;background:#03251f;color:#fff;border:1px solid #12705a">
+<option value="AR">العربية 🇸🇩</option>
+<option value="EN">English 🇬🇧</option>
+<option value="FR">Français 🇫🇷</option>
+<option value="ES">Español 🇪🇸</option>
+<option value="TR">Türkçe 🇹🇷</option>
+</select>
+<label>بتعلم</label>
+<select id="learningLang" style="width:100%;padding:12px;border-radius:12px;margin:8px 0 14px;background:#03251f;color:#fff;border:1px solid #12705a">
+<option value="EN">English 🇬🇧</option>
+<option value="AR">العربية 🇸🇩</option>
+<option value="FR">Français 🇫🇷</option>
+<option value="ES">Español 🇪🇸</option>
+<option value="TR">Türkçe 🇹🇷</option>
+</select>
+<button id="saveLangs" style="width:100%;padding:14px;border:0;border-radius:14px;background:#19d3a2;font-weight:bold">حفظ اللغات</button>
+</div>
+<h3>منشوراتي 📝</h3>
+<div id="myMoments"></div>`;
+document.getElementById('nativeLang').value=d.native||'AR';
+document.getElementById('learningLang').value=d.learning||'EN';
+document.getElementById('saveLangs').onclick=function(){
+firebase.firestore().collection('users').doc(u.uid).set({
+native:document.getElementById('nativeLang').value,
+learning:document.getElementById('learningLang').value
+},{merge:true}).then(function(){alert('اتحفظت ✅')});
+};
+firebase.firestore().collection('moments')
+.where('uid','==',u.uid).limit(20).get().then(function(snap){
+let box=document.getElementById('myMoments');
+box.innerHTML=snap.empty?'<p style="color:#9fe8d2">لسة ما نشرت حاجة</p>':'';
+snap.forEach(function(m){
+let div=document.createElement('div');
+div.style.cssText='background:#06382d;border-radius:16px;padding:14px;margin:10px 0';
+div.textContent=m.data().text||'';
+box.appendChild(div);
+});
+}).catch(function(){});
+});
+}
   </script></html>
