@@ -2527,4 +2527,50 @@ aiHistory.push({role:'assistant',content:reply});
 return reply;
 }catch(e){return null}
 };
-                                    </script></html>
+                                    </script><script>
+let keyBtn=document.createElement('button');
+keyBtn.textContent='🔑 المفتاح';
+keyBtn.style.cssText='padding:13px 16px;border:0;border-radius:14px;background:#0a4a3a;color:#fff;font-weight:bold;border:1px solid #19d3a2';
+keyBtn.onclick=function(){
+let old=localStorage.getItem('nexa_gemini_key')||'';
+let k=prompt('الصق مفتاح Gemini هنا، حيتحفظ في تلفونك بس:',old);
+if(k!==null){
+localStorage.setItem('nexa_gemini_key',k.trim());
+alert(k.trim()?'✅ اتحفظ، هسي NexA بقى ذكي عديل':'اتمسح المفتاح');
+}
+};
+langBar.appendChild(keyBtn);
+
+let oldAskAI=askAI;
+askAI=async function(text){
+let key=localStorage.getItem('nexa_gemini_key');
+if(!key)return oldAskAI(text);
+aiHistory.push({role:'user',content:text});
+let langName=botLangs[botLang].name;
+let contents=aiHistory.slice(-16).map(function(m){
+return {role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]};
+});
+try{
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+key,{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+system_instruction:{parts:[{text:
+'You are NexA, a friendly smart tutor and friend for a Sudanese learner. '+
+'Reply ONLY in '+langName+'. Talk naturally like a real person, remember the whole conversation. '+
+'Keep replies 2-4 short sentences and always continue the conversation with a question. '+
+'If the user makes a language mistake, correct it gently in one short line starting with 💡, then continue normally.'
+}]},
+contents:contents
+})
+});
+let d=await r.json();
+let reply=d.candidates[0].content.parts[0].text.trim();
+aiHistory.push({role:'assistant',content:reply});
+return reply;
+}catch(e){
+aiHistory.pop();
+return oldAskAI(text);
+}
+};
+                  </script></html>
