@@ -2429,4 +2429,54 @@ return fix+pickReply([
 'That is new for me! Can you explain more?',
 'Nice sentence! What happened next?']);
 };
+                                    </script><script>
+let aiHistory=[];
+
+async function askAI(text){
+aiHistory.push({role:'user',content:text});
+let langName=botLangs[botLang].name;
+let messages=[{
+role:'system',
+content:'You are NexA, a friendly language tutor chatting with a Sudanese learner. '+
+'Reply ONLY in '+langName+'. Keep it natural like a real friend, 2-3 short sentences. '+
+'Always continue the conversation and ask a follow-up question. '+
+'If the user made a grammar mistake, first gently correct it in one short line starting with 💡, then continue. '+
+'Remember everything the user told you in this conversation and use it.'
+}].concat(aiHistory.slice(-12));
+
+try{
+let r=await fetch('https://text.pollinations.ai/openai',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({model:'openai',messages:messages})
+});
+let d=await r.json();
+let reply=d.choices[0].message.content.trim();
+aiHistory.push({role:'assistant',content:reply});
+return reply;
+}catch(e){
+return null;
+}
+}
+
+sendBotText=function(text,silent){
+if(!silent)botBubble(text,true);
+botBubble('...',false);
+let typing=document.getElementById('botChat').lastChild;
+askAI(text).then(function(reply){
+typing.remove();
+if(!reply){
+translateText(text,botLang,'en').then(function(english){
+let old=botReply2(english);
+translateText(old,'en',botLang).then(function(tr){
+botBubble(tr,false);
+playBotVoice(tr,botLang);
+});
+});
+return;
+}
+botBubble(reply,false);
+playBotVoice(reply,botLang);
+});
+};
                                     </script></html>
