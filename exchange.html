@@ -489,5 +489,41 @@ alert('✅ اتحفظ بروفايلك');
 loadPartners();
 }catch(e){msgEl.textContent='⚠️ '+e.message;alert('⚠️ '+e.message);}
 };
+  </script><script>
+let stats=document.createElement('div');
+stats.style.cssText='display:flex;gap:10px;text-align:center;margin:14px 0';
+stats.innerHTML='<div style="flex:1;background:#fff;border-radius:16px;padding:14px"><b id="followingCount" style="font-size:20px;color:#00b578">0</b><br><small>أتابع</small></div><div style="flex:1;background:#fff;border-radius:16px;padding:14px"><b id="followersCount" style="font-size:20px;color:#00b578">0</b><br><small>متابِعيني</small></div>';
+document.querySelector('#profile .card').appendChild(stats);
+async function loadStats(){
+let u=firebase.auth().currentUser;if(!u)return;
+let a=await firebase.firestore().collection('follows').where('follower','==',u.uid).get();
+let b=await firebase.firestore().collection('follows').where('following','==',u.uid).get();
+followingCount.textContent=a.size;followersCount.textContent=b.size;
+}
+window.followUser=async function(otherUid,btn){
+let u=firebase.auth().currentUser;if(!u){alert('سجّل دخولك أول');return;}
+let ref=firebase.firestore().collection('follows').doc(u.uid+'_'+otherUid);
+let d=await ref.get();
+if(d.exists){await ref.delete();btn.textContent='➕ متابعة';}
+else{await ref.set({follower:u.uid,following:otherUid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});btn.textContent='✅ أتابعه';}
+loadStats();
+};
+let prevLoadPartners=loadPartners;
+loadPartners=async function(){
+await prevLoadPartners();
+let u=firebase.auth().currentUser;if(!u)return;
+document.querySelectorAll('#list .partner').forEach(card=>{
+let chatBtn=card.querySelector('button');
+if(!chatBtn||card.querySelector('.followBtn'))return;
+let m=chatBtn.getAttribute('onclick').match(/openChat\('([^']+)'/);
+if(!m)return;
+let b=document.createElement('button');
+b.className='gray followBtn';b.textContent='➕ متابعة';b.style.cssText='padding:9px 14px;font-size:14px';
+b.onclick=function(){followUser(m[1],b);};
+chatBtn.before(b);
+firebase.firestore().collection('follows').doc(u.uid+'_'+m[1]).get().then(d=>{if(d.exists)b.textContent='✅ أتابعه';});
+});
+};
+setTimeout(()=>{loadStats();loadPartners();},2600);
   </script></body>
 </html>
