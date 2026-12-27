@@ -1385,4 +1385,134 @@ let mf2=document.createElement('link');
 mf2.rel='manifest';
 mf2.href='exchange-manifest.json?v=2';
 document.head.appendChild(mf2);
+  </script><script>
+let roomsPage=document.createElement('div');
+roomsPage.style.cssText='display:none;position:fixed;inset:0;z-index:2000;background:#03251f;color:#fff;overflow:auto;padding:18px;box-sizing:border-box;padding-bottom:100px';
+roomsPage.innerHTML=`
+<button id="closeRooms" style="float:left;background:transparent;color:#fff;border:1px solid #12705a;border-radius:999px;padding:9px 16px">✕ إغلاق</button>
+<h2 style="margin:6px 0">الغرف الصوتية 🎙️</h2>
+<div style="display:flex;gap:20px;border-bottom:1px solid #12705a;padding-bottom:10px;margin:14px 0;overflow-x:auto;white-space:nowrap">
+<b style="color:#37e6b8;border-bottom:3px solid #37e6b8;padding-bottom:7px">الكل</b>
+<span style="color:#9fe8d2">أتعلم</span>
+<span style="color:#9fe8d2">أتابع</span>
+<span style="color:#9fe8d2">أساعد غيري</span>
+</div>
+<button id="createRoom" style="width:100%;padding:15px;border:0;border-radius:16px;background:#19d3a2;font-weight:bold;font-size:16px">➕ إنشاء غرفة جديدة</button>
+<div id="roomsList" style="margin-top:10px"></div>`;
+document.body.appendChild(roomsPage);
+document.getElementById('closeRooms').onclick=function(){roomsPage.style.display='none'};
+
+let roomView=document.createElement('div');
+roomView.style.cssText='display:none;position:fixed;inset:0;z-index:2100;background:#03251f;color:#fff;overflow:auto;padding:18px;box-sizing:border-box';
+document.body.appendChild(roomView);
+
+document.addEventListener('click',function(e){
+let t=e.target.textContent||'';
+if(t.includes('الغرف') && e.clientY>window.innerHeight-220){
+roomsPage.style.display='block'; loadRooms();
+}
+},true);
+
+function loadRooms(){
+let list=document.getElementById('roomsList');
+firebase.firestore().collection('voiceRooms').orderBy('createdAt','desc').limit(30)
+.onSnapshot(function(snap){
+list.innerHTML='';
+snap.forEach(function(doc){
+let d=doc.data();
+let row=document.createElement('div');
+row.style.cssText='display:flex;align-items:center;gap:13px;background:#06382d;border:1px solid #12705a;border-radius:20px;padding:14px;margin:12px 0;cursor:pointer';
+row.innerHTML=`
+<img src="${d.hostAvatar||logoSrc}" style="width:56px;height:56px;border-radius:50%;object-fit:cover">
+<div style="flex:1"><b>${d.title}</b>
+<div style="color:#9fe8d2;font-size:14px;margin-top:3px">🎙️ ${d.hostName||''} • AR ⇄ EN</div></div>
+<span style="color:#37e6b8">دخول ›</span>`;
+row.onclick=function(){openRoom(doc.id,d)};
+list.appendChild(row);
+});
+if(snap.empty)list.innerHTML='<p style="text-align:center;color:#9fe8d2">لسة ما في غرف، أنشئ أول غرفة 🎙️</p>';
+});
+}
+
+document.getElementById('createRoom').onclick=function(){
+let u=firebase.auth().currentUser;
+if(!u){alert('سجل دخول أول');return}
+let title=prompt('اسم الغرفة:','نتكلم إنجليزي مع بعض 🇬🇧');
+if(!title)return;
+firebase.firestore().collection('voiceRooms').add({
+title:title,hostName:u.displayName||'مستخدم',hostAvatar:u.photoURL||'',
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+}).then(function(ref){
+openRoom(ref.id,{title:title,hostName:u.displayName,hostAvatar:u.photoURL});
+});
+};
+
+function openRoom(id,d){
+let u=firebase.auth().currentUser;
+if(u){
+firebase.firestore().collection('voiceRooms').doc(id)
+.collection('seats').doc(u.uid).set({
+name:u.displayName||'مستخدم',avatar:u.photoURL||'',mic:true,
+joinedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+}
+roomView.innerHTML=`
+<button id="leaveRoom" style="float:left;background:#7a1f1f;color:#fff;border:0;border-radius:999px;padding:9px 16px">مغادرة</button>
+<h3 style="margin:6px 0">${d.title}</h3>
+<p style="color:#9fe8d2">🎙️ المضيف: ${d.hostName||''}</p>
+<div id="seatsGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:26px 0;text-align:center"></div>
+<div style="display:flex;gap:10px">
+<input id="roomMsg" placeholder="اكتب رسالة في الغرفة..." style="flex:1;padding:13px 16px;border-radius:999px;border:1px solid #12705a;background:#06382d;color:#fff">
+<button id="roomSend" style="padding:13px 20px;border:0;border-radius:999px;background:#19d3a2;font-weight:bold">إرسال</button>
+</div>
+<div id="roomChat" style="margin-top:16px"></div>`;
+roomView.style.display='block';
+
+document.getElementById('leaveRoom').onclick=function(){
+if(u)firebase.firestore().collection('voiceRooms').doc(id)
+.collection('seats').doc(u.uid).delete();
+roomView.style.display='none';
+};
+
+firebase.firestore().collection('voiceRooms').doc(id)
+.collection('seats').limit(8).onSnapshot(function(snap){
+let grid=document.getElementById('seatsGrid'); if(!grid)return;
+grid.innerHTML='';
+let people=[]; snap.forEach(function(s){people.push(s.data())});
+for(let i=0;i<8;i++){
+let p=people[i];
+let seat=document.createElement('div');
+seat.innerHTML=p?
+`<img src="${p.avatar||logoSrc}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #19d3a2">
+<div style="font-size:13px;margin-top:5px">${p.name} 🎙️</div>`:
+`<div style="width:64px;height:64px;border-radius:50%;border:2px dashed #12705a;margin:auto;display:flex;align-items:center;justify-content:center;font-size:24px;color:#37e6b8">+</div>
+<div style="font-size:13px;margin-top:5px;color:#9fe8d2">مقعد فاضي</div>`;
+grid.appendChild(seat);
+}
+});
+
+firebase.firestore().collection('voiceRooms').doc(id)
+.collection('chat').orderBy('createdAt','desc').limit(20)
+.onSnapshot(function(snap){
+let box=document.getElementById('roomChat'); if(!box)return;
+box.innerHTML='';
+snap.forEach(function(m){
+let d=m.data();
+let div=document.createElement('div');
+div.style.cssText='background:#06382d;border-radius:14px;padding:10px 14px;margin:8px 0';
+div.textContent=(d.name||'')+': '+d.text;
+box.appendChild(div);
+});
+});
+
+document.getElementById('roomSend').onclick=function(){
+let input=document.getElementById('roomMsg');
+if(!input.value.trim()||!u)return;
+firebase.firestore().collection('voiceRooms').doc(id).collection('chat').add({
+name:u.displayName||'مستخدم',text:input.value.trim(),
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+input.value='';
+};
+}
   </script></html>
