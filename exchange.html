@@ -3148,4 +3148,59 @@ menuStyle.textContent=
 '#bubbleMenu button{padding:10px 6px!important;font-size:15px!important;border-radius:999px!important}'+
 '#bubbleMenu p{font-size:15px!important;margin-bottom:10px!important}';
 document.head.appendChild(menuStyle);
+</script><script>
+function setPresence(online){
+let u=firebase.auth().currentUser;
+if(!u)return;
+firebase.firestore().collection('users').doc(u.uid)
+.set({online:online,lastSeen:Date.now()},{merge:true}).catch(function(){});
+}
+firebase.auth().onAuthStateChanged(function(u){
+if(u)setPresence(true);
+});
+setInterval(function(){setPresence(true)},60000);
+window.addEventListener('beforeunload',function(){setPresence(false)});
+document.addEventListener('visibilitychange',function(){
+setPresence(!document.hidden);
+});
+
+loadMatches=async function(){
+let u=firebase.auth().currentUser;
+let list=document.getElementById('matchList');
+if(!u){list.innerHTML='سجّل دخولك أول';return}
+let me=myProfile;
+if(!me||!me.native||!me.target){
+let doc=await firebase.firestore().collection('users').doc(u.uid).get();
+me=doc.exists?doc.data():null;
+if(me)myProfile=Object.assign(myProfile||{},me);
+}
+if(!me||!me.native||!me.target){
+list.innerHTML='<button style="width:100%;padding:15px" onclick="obStep=0;ob.style.display=\'block\';obRender()">✨ أكمل إنشاء حسابك</button>';
+return;
+}
+let snap=await firebase.firestore().collection('users')
+.where('native','==',me.target)
+.where('target','==',me.native).get();
+let users=[];
+snap.forEach(function(d){if(d.id!==u.uid)users.push({id:d.id,data:d.data()})});
+users.sort(function(a,b){
+let ao=a.data.online&&Date.now()-(a.data.lastSeen||0)<180000;
+let bo=b.data.online&&Date.now()-(b.data.lastSeen||0)<180000;
+return bo-ao;
+});
+let h='';
+users.forEach(function(item){
+let x=item.data;
+let isOnline=x.online&&Date.now()-(x.lastSeen||0)<180000;
+h+='<div class="partner">'+
+(x.photo?'<img src="'+x.photo+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover">':'')+
+'<div style="flex:1"><b>'+esc(x.name||'طالب NexA')+'</b> '+
+(isOnline?'<span style="color:#00b578">🟢 متصل هسي</span>':'<span style="color:#999">⚪ غير متصل</span>')+
+'<p>🌍 '+(x.country||'')+' · 🗣️ '+x.native+' ← 🎯 '+x.target+' ('+(x.level||'')+')</p>'+
+'<p>'+((x.interests||[]).join(' '))+'</p></div>'+
+'<div><button onclick="openChat(\''+item.id+'\',\''+esc(x.name||'')+'\')">💬 محادثة</button>'+
+'<button class="gray followBtn" style="margin-top:6px" onclick="followUser(\''+item.id+'\',this)">➕ تابع</button></div></div>';
+});
+list.innerHTML=h||'لسه ما في شريك مطابق، أول ما يسجل زول مناسب حيظهر هنا 🤝';
+};
 </script></html>
