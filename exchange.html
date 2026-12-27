@@ -2613,4 +2613,42 @@ sp.onclick=function(){playBotVoice(text,botLang)};
 last.appendChild(sp);
 }
 };
+                  </script><script>
+askAI=async function(text){
+let key=(localStorage.getItem('nexa_gemini_key')||'').trim();
+if(!key)return oldAskAI(text);
+aiHistory.push({role:'user',content:text});
+let langName=botLangs[botLang].name;
+let contents=aiHistory.slice(-16).map(function(m){
+return {role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]};
+});
+let body=JSON.stringify({
+system_instruction:{parts:[{text:
+'You are NexA, a friendly smart tutor and friend for a Sudanese learner. '+
+'Reply ONLY in '+langName+'. Talk naturally, remember the conversation. '+
+'2-4 short sentences, always ask a follow-up question. '+
+'Correct language mistakes gently in one short line starting with 💡.'
+}]},
+contents:contents
+});
+let models=['gemini-2.5-flash','gemini-2.0-flash','gemini-flash-latest'];
+let lastError='';
+for(let i=0;i<models.length;i++){
+try{
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+
+models[i]+':generateContent?key='+encodeURIComponent(key),{
+method:'POST',headers:{'Content-Type':'application/json'},body:body
+});
+let d=await r.json();
+if(d.candidates && d.candidates[0].content){
+let reply=d.candidates[0].content.parts.map(p=>p.text||'').join('').trim();
+aiHistory.push({role:'assistant',content:reply});
+return reply;
+}
+lastError=(d.error&&d.error.message)||'unknown error';
+}catch(e){lastError=e.message}
+}
+aiHistory.pop();
+return '⚠️ الذكاء وقف: '+lastError;
+};
                   </script></html>
