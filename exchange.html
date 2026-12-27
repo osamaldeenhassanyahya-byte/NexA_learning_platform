@@ -425,5 +425,48 @@ chatListBox.innerHTML=h||'لسه ما عندك محادثات، ابدأ من ص
 },e=>chatListBox.textContent='⚠️ '+e.message);
 };
 setTimeout(loadChatList,2500);
-                 </script></body>
+                 </script><style>.partner.hasAvatar::before{display:none}</style>
+<script>
+let avatarBox=document.createElement('div');
+avatarBox.style.cssText='text-align:center;margin:10px 0';
+avatarBox.innerHTML='<img id="myAvatar" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:#e5e7eb"><br><label style="color:#00b578;font-weight:bold;cursor:pointer">📷 غيّر صورتك<input type="file" id="avatarFile" accept="image/*" style="display:none"></label><textarea id="bio" placeholder="اكتب نبذة عنك، مثلا: بحب الكورة وعايز أتكلم إنجليزي بطلاقة" style="width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:14px;margin-top:10px"></textarea>';
+document.querySelector('#profile .card h2').after(avatarBox);
+setTimeout(()=>{if(myProfile){if(myProfile.avatar)myAvatar.src=myProfile.avatar;bio.value=myProfile.bio||'';}},2000);
+avatarFile.onchange=function(){
+let file=this.files[0];if(!file)return;
+let img=new Image();
+img.onload=async function(){
+let c=document.createElement('canvas');c.width=200;c.height=200;
+c.getContext('2d').drawImage(img,0,0,200,200);
+let data=c.toDataURL('image/jpeg',0.7);
+myAvatar.src=data;
+let u=firebase.auth().currentUser;
+await firebase.firestore().collection('languageProfiles').doc(u.uid).set({avatar:data},{merge:true});
+if(myProfile)myProfile.avatar=data;
+alert('✅ اتحفظت صورتك');loadPartners();
+};
+img.src=URL.createObjectURL(file);
+};
+let oldSaveProfile=saveProfile;
+saveProfile=async function(){
+await oldSaveProfile();
+let u=firebase.auth().currentUser;if(!u)return;
+await firebase.firestore().collection('languageProfiles').doc(u.uid).set({bio:bio.value.trim()},{merge:true});
+if(myProfile)myProfile.bio=bio.value.trim();
+};
+loadPartners=async function(){
+let box=document.getElementById('list');
+try{
+let snap=await firebase.firestore().collection('languageProfiles').limit(50).get();
+let h='',n=0,u=firebase.auth().currentUser;
+snap.forEach(d=>{let x=d.data();
+if(only.checked&&myProfile&&!(x.native===myProfile.learning&&x.learning===myProfile.native))return;
+if(u&&d.id===u.uid)return;
+n++;let pic=x.avatar?'<img src="'+x.avatar+'" style="width:56px;height:56px;min-width:56px;border-radius:50%;object-fit:cover">':'';
+h+='<div class="partner '+(x.avatar?'hasAvatar':'')+'">'+pic+'<div style="flex:1"><b>'+esc(x.name)+'</b><p>يتكلم: '+esc(x.native)+' | يتعلم: '+esc(x.learning)+' | '+esc(x.level||'')+'</p>'+(x.bio?'<p>'+esc(x.bio)+'</p>':'')+'</div><button class="purple" onclick="openChat(\''+d.id+'\',\''+esc(x.name)+'\')">💬 محادثة</button></div>';});
+box.innerHTML=n?h:'<p>لسه ما في شريك مناسب، شيل علامة الفلترة عشان تشوف الكل</p>';
+}catch(e){box.textContent='⚠️ '+e.message;}
+};
+setTimeout(loadPartners,2200);
+  </script></body>
 </html>
