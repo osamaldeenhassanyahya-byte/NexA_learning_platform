@@ -3912,4 +3912,34 @@ testVoice=function(lang,text){
 if(lang.startsWith('ar'))speakArabic(text);
 else oldTest(lang,text);
 };
+</script><script>
+let nativeAlert=window.alert;
+window.alert=function(msg){
+if(String(msg).includes('الصوت ما اشتغل'))return;
+nativeAlert(msg);
+};
+window.speakArabic=function(text){
+let clean=text.replace(/🔊|اسمع/g,'').trim().slice(0,180);
+let sources=[
+'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=ar&q='+encodeURIComponent(clean),
+'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q='+encodeURIComponent(clean),
+'https://api.streamelements.com/kappa/v2/speech?voice=Zeina&text='+encodeURIComponent(clean)
+];
+let i=0;
+function tryNext(){
+if(i>=sources.length){
+nativeAlert('المصادر الخارجية كلها محجوبة من شبكتك. الحل: نزّل الصوت العربي من إعدادات التلفون');
+return;
+}
+let a=new Audio(sources[i++]);
+a.onerror=tryNext;
+a.play().catch(tryNext);
+}
+tryNext();
+};
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.trim()==='عربي'){
+b.onclick=function(){speakArabic('مرحباً بك في نكسا')};
+}
+});
 </script></html>
