@@ -3761,4 +3761,32 @@ el.textContent='Pardon, je n\'ai pas bien compris 😅 Peux-tu répéter autreme
 }
 });
 },500);
+  </script><script>
+window.speakArabic=function(text){
+let clean=text.replace(/🔊|اسمع/g,'').trim().slice(0,180);
+let audio=new Audio(
+'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q='+
+encodeURIComponent(clean));
+audio.play().catch(function(){
+alert('الصوت العربي ما اشتغل، اتأكد من النت وجرّب تاني');
+});
+};
+let oldSpeakPost=speakPost;
+speakPost=function(btn){
+let card=btn.closest('.partner');
+let p=card.querySelector('p[style*="16px"]')||card.querySelectorAll('p')[0];
+if(/[\u0600-\u06FF]/.test(p.textContent))speakArabic(p.textContent);
+else oldSpeakPost(btn);
+};
+document.addEventListener('click',function(e){
+let el=e.target;
+if(!el.textContent||!el.textContent.includes('اسمع'))return;
+let bubble=el.closest('div');
+let text=bubble?bubble.parentElement.textContent:'';
+if(/[\u0600-\u06FF]/.test(text.replace('اسمع',''))){
+e.stopPropagation();
+e.preventDefault();
+speakArabic(text);
+}
+},true);
   </script></html>
