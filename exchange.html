@@ -3890,4 +3890,26 @@ if(v)s.voice=v;
 s.rate=0.92;
 speechSynthesis.speak(s);
 };
+</script><script>
+window.speakArabic=function(text){
+let clean=text.replace(/🔊|اسمع/g,'').trim().slice(0,180);
+let sources=[
+'https://translate.google.com/translate_tts?ie=UTF-8&client=gtx&tl=ar&q='+encodeURIComponent(clean),
+'https://api.streamelements.com/kappa/v2/speech?voice=Zeina&text='+encodeURIComponent(clean),
+'https://dict.youdao.com/dictvoice?le=ar&audio='+encodeURIComponent(clean)
+];
+let i=0;
+function tryNext(){
+if(i>=sources.length){alert('كل مصادر الصوت العربي فشلت');return}
+let a=new RealAudio(sources[i++]);
+a.onerror=tryNext;
+a.play().catch(tryNext);
+}
+tryNext();
+};
+let oldTest=testVoice;
+testVoice=function(lang,text){
+if(lang.startsWith('ar'))speakArabic(text);
+else oldTest(lang,text);
+};
 </script></html>
