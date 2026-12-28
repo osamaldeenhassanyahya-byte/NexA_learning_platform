@@ -3750,4 +3750,15 @@ alert('✅ اتنسخ الرابط، الصقو وين ما عايز');
 window.shareWhats=function(){
 window.open('https://wa.me/?text='+encodeURIComponent(shareText+shareUrl),'_blank');
 };
+  </script><script>
+let botInput=document.getElementById('botText');
+if(botInput)botInput.placeholder='Écris en français...';
+
+setInterval(function(){
+document.querySelectorAll('#botMsgs div').forEach(function(el){
+if(el.children.length===0&&el.textContent.includes('Parsing failed')){
+el.textContent='Pardon, je n\'ai pas bien compris 😅 Peux-tu répéter autrement ?';
+}
+});
+},500);
   </script></html>
