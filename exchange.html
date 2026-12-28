@@ -3789,4 +3789,64 @@ e.preventDefault();
 speakArabic(text);
 }
 },true);
+  </script><script>
+document.querySelectorAll('input').forEach(function(i){
+if(i.placeholder&&i.placeholder.includes('Write in English'))
+i.placeholder='Écris en français...';
+});
+setInterval(function(){
+document.querySelectorAll('div').forEach(function(el){
+if(el.children.length>1)return;
+let t=el.textContent||'';
+if(t.includes('Tool choice')||t.includes('Parsing failed')||
+t.includes('failed_generation')||t.startsWith('⚠️')){
+el.textContent='Pardon, petit problème 😅 Écris-moi encore une fois.';
+}
+});
+},500);
+document.addEventListener('click',function(e){
+let el=e.target;
+if(!el.textContent||!el.textContent.includes('اسمع'))return;
+let bubble=el.closest('div');
+let text=(bubble?bubble.parentElement.textContent:'')
+.replace(/🔊|اسمع/g,'').trim();
+if(!text)return;
+e.stopPropagation();e.preventDefault();
+let lang=/[\u0600-\u06FF]/.test(text)?'ar':
+/\b(je|tu|bonjour|merci|français|comment|avec|vous)\b/i.test(text)?'fr':'en';
+let audio=new Audio(
+'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
+lang+'&q='+encodeURIComponent(text.slice(0,180)));
+audio.play().catch(function(){alert('الصوت ما اشتغل، اتأكد من النت')});
+},true);
+  </script><script>
+document.querySelectorAll('input').forEach(function(i){
+if(i.placeholder&&i.placeholder.includes('Write in English'))
+i.placeholder='Écris en français...';
+});
+setInterval(function(){
+document.querySelectorAll('div').forEach(function(el){
+if(el.children.length>1)return;
+let t=el.textContent||'';
+if(t.includes('Tool choice')||t.includes('Parsing failed')||
+t.includes('failed_generation')||t.startsWith('⚠️')){
+el.textContent='Pardon, petit problème 😅 Écris-moi encore une fois.';
+}
+});
+},500);
+document.addEventListener('click',function(e){
+let el=e.target;
+if(!el.textContent||!el.textContent.includes('اسمع'))return;
+let bubble=el.closest('div');
+let text=(bubble?bubble.parentElement.textContent:'')
+.replace(/🔊|اسمع/g,'').trim();
+if(!text)return;
+e.stopPropagation();e.preventDefault();
+let lang=/[\u0600-\u06FF]/.test(text)?'ar':
+/\b(je|tu|bonjour|merci|français|comment|avec|vous)\b/i.test(text)?'fr':'en';
+let audio=new Audio(
+'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
+lang+'&q='+encodeURIComponent(text.slice(0,180)));
+audio.play().catch(function(){alert('الصوت ما اشتغل، اتأكد من النت')});
+},true);
   </script></html>
