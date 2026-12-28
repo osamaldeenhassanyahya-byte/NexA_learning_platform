@@ -3862,4 +3862,32 @@ voice+'&text='+encodeURIComponent(text);
 }
 return new RealAudio(src);
 };
-  </script></html>
+  </script><script>
+let testCard=document.createElement('div');
+testCard.style.cssText='background:#fff3cd;color:#222;border-radius:18px;padding:16px;margin:14px;text-align:center';
+testCard.innerHTML='<b>🔊 اختبار الصوت</b><div id="voiceInfo" style="margin:8px 0;color:#666"></div>'+
+'<button style="padding:12px 18px" onclick="testVoice(\'ar-EG\',\'مرحباً بك في نكسا\')">عربي</button> '+
+'<button style="padding:12px 18px" onclick="testVoice(\'fr-FR\',\'Bonjour, comment ça va\')">فرنسي</button> '+
+'<button style="padding:12px 18px" onclick="testVoice(\'en-US\',\'Hello my friend\')">إنجليزي</button>';
+streakBar.after(testCard);
+
+function showVoices(){
+let vs=speechSynthesis.getVoices();
+let langs=[...new Set(vs.map(function(v){return v.lang}))];
+document.getElementById('voiceInfo').textContent=
+'أصوات تلفونك: '+(langs.join(' · ')||'لسه بتحمل...');
+}
+speechSynthesis.onvoiceschanged=showVoices;
+showVoices();
+
+window.testVoice=function(lang,text){
+speechSynthesis.cancel();
+let s=new SpeechSynthesisUtterance(text);
+s.lang=lang;
+let v=speechSynthesis.getVoices()
+.find(function(x){return x.lang.startsWith(lang.slice(0,2))});
+if(v)s.voice=v;
+s.rate=0.92;
+speechSynthesis.speak(s);
+};
+</script></html>
