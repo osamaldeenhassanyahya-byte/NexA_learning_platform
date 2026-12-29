@@ -564,5 +564,28 @@ encodeURIComponent('simple flat illustration of '+clean+
 });
 }));
 };
+  </script><script>
+parseScript=function(){
+let blocks=scriptBox.value.split('\n---\n');
+slides=[{type:'title',dur:4}];
+blocks.forEach(function(block){
+let ls=block.split('\n').filter(function(s){return s.trim()});
+if(!ls.length)return;
+let title=ls[0].split('|').map(function(s){return s.trim()});
+let rows=ls.slice(1).filter(function(s){
+return s.indexOf('العنوان')!==0;
+}).map(function(s){
+let p=s.split('|');return [(p[0]||'').trim(),(p[1]||'').trim()];
+}).filter(function(r){return r[0]});
+for(let i=0;i<rows.length;i+=5){
+slides.push({
+title:title[1]||title[0],
+ar:(title[2]||'')+(rows.length>5?' '+(i/5+1):''),
+dur:30,rows:rows.slice(i,i+5)});
+}
+});
+if(slides[1])drawSlide(slides[1],1);
+};
+parseScript();
   </script></body>
 </html>
