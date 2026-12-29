@@ -214,5 +214,42 @@ prevRecord();
 let origCreate=URL.createObjectURL;
 };
 let obs=setInterval(function(){},9999);
+  </script><script>
+let voiceBtn=document.createElement('button');
+voiceBtn.textContent='🎙️ توليد بصوتي';
+voiceBtn.style.background='#e11d48';
+document.querySelectorAll('button')[1].after(voiceBtn);
+
+voiceBtn.onclick=async function(){
+let mic;
+try{
+mic=await navigator.mediaDevices.getUserMedia({audio:true});
+}catch(e){
+alert('اسمح للمتصفح بالمايكروفون أول، وافتح الرابط في كروم ما مسنجر');
+return;
+}
+voiceBtn.textContent='⏳ استعد... ٣';
+await new Promise(function(r){setTimeout(r,1000)});
+voiceBtn.textContent='⏳ ٢';
+await new Promise(function(r){setTimeout(r,1000)});
+voiceBtn.textContent='🔴 سجّل بصوتك هسي';
+play();
+let stream=new MediaStream([
+...cv.captureStream(30).getVideoTracks(),
+...mic.getAudioTracks()
+]);
+let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+let chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+mic.getTracks().forEach(function(t){t.stop()});
+voiceBtn.textContent='🎙️ توليد بصوتي';
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+a.download='nexa-my-voice.webm';a.click();
+};
+rec.start();
+setTimeout(function(){rec.stop()},lines().length*2200+1400);
+};
   </script></body>
 </html>
