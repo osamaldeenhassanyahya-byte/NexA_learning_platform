@@ -937,5 +937,40 @@ drawPro('شكراً لكم',0,1);
 await new Promise(function(r){setTimeout(r,1200)});
 rec.stop();
 };
+  </script><script>
+let drawProMotion=drawPro;
+drawPro=function(sentence,wordIdx,progress){
+drawProMotion(sentence,wordIdx,progress);
+if(!myPhoto)return;
+let t=Date.now()/1000;
+let cx=300,cy=320,r=210;
+let sway=Math.sin(t*1.4)*6;
+let bob=Math.sin(t*2.2)*5;
+let zoom=1+Math.sin(t*0.5)*0.04;
+ctx.save();
+ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();
+ctx.translate(cx+sway,cy+bob);
+ctx.rotate(Math.sin(t*0.9)*0.02);
+ctx.scale(zoom,zoom);
+let crop=Math.min(myPhoto.width,myPhoto.height)*faceZoom/100;
+let sx=(myPhoto.width-crop)*faceX/100;
+let sy=(myPhoto.height-crop)*faceY/100;
+ctx.drawImage(myPhoto,sx,sy,crop,crop,-r,-r,r*2,r*2);
+// خشمك الحقيقي يمطّ مع الكلام
+if(mouthOpen>0){
+let mx=sx+crop*0.38,my=sy+crop*0.68;
+let mw=crop*0.24,mh=crop*0.07;
+let open=mouthOpen*1.6;
+ctx.drawImage(myPhoto,mx,my,mw,mh,
+-r*0.24,r*0.36-open/2,r*0.48,r*0.14+open);
+}
+ctx.restore();
+ctx.strokeStyle='#f5a623';ctx.lineWidth=8;
+ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+};
+setInterval(function(){
+if(proBtn.textContent.indexOf('🔴')===-1&&myPhoto)
+drawPro('معاينة الحركة',0,0.5);
+},90);
   </script></body>
 </html>
