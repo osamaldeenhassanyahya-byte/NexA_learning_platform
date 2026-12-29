@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexA فيديو</title>
+<style>
+body{font-family:sans-serif;background:#f5f6f8;margin:0;padding:16px;text-align:center}
+textarea,select{width:92%;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px;margin:8px 0}
+button{background:#00b578;color:#fff;border:0;padding:14px 26px;border-radius:30px;font-size:16px;margin:6px}
+canvas{width:min(92vw,360px);border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<h2>🎬 NexA فيديو</h2>
+<textarea id="txt" rows="4">Bonjour !
+Comment ça va ?
+أهلاً، كيف حالك؟</textarea>
+<select id="theme">
+<option value="0">أخضر NexA</option>
+<option value="1">أزرق ليلي</option>
+<option value="2">برتقالي دافئ</option>
+<option value="3">بنفسجي</option>
+</select>
+<br>
+<button onclick="play()">▶️ معاينة</button>
+<button onclick="record()">⏺️ توليد وتنزيل الفيديو</button>
+<br><br>
+<canvas id="cv" width="720" height="1280"></canvas>
+
+<script>
+let cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let themes=[['#00b578','#047857'],['#1e3a8a','#0ea5e9'],
+['#f97316','#dc2626'],['#7c3aed','#db2777']];
+let startTime=0,playing=false;
+
+function lines(){
+return document.getElementById('txt').value
+.split('\n').filter(function(s){return s.trim()});
+}
+function draw(now){
+let ls=lines();
+let per=2200,total=ls.length*per+1200;
+let t=now-startTime;
+let th=themes[document.getElementById('theme').value];
+let g=ctx.createLinearGradient(0,0,0,1280);
+g.addColorStop(0,th[0]);g.addColorStop(1,th[1]);
+ctx.fillStyle=g;ctx.fillRect(0,0,720,1280);
+ctx.fillStyle='rgba(255,255,255,.15)';
+for(let i=0;i<6;i++){
+ctx.beginPath();
+ctx.arc(100+i*120,200+Math.sin(t/700+i)*40,55,0,7);ctx.fill();
+}
+ctx.fillStyle='#fff';ctx.textAlign='center';
+ctx.font='bold 54px sans-serif';
+ctx.fillText('🌍 NexA',360,150);
+let idx=Math.min(Math.floor(t/per),ls.length-1);
+let local=(t-idx*per)/per;
+let scale=0.85+Math.min(local*3,1)*0.15;
+ctx.save();
+ctx.translate(360,620);ctx.scale(scale,scale);
+ctx.font='bold 72px sans-serif';
+let words=ls[idx].split(' '),rows=[],row='';
+words.forEach(function(w){
+if((row+' '+w).length>16){rows.push(row);row=w}else row+=' '+w;
+});
+rows.push(row);
+rows.forEach(function(r,i){
+ctx.fillText(r.trim(),0,(i-(rows.length-1)/2)*95);
+});
+ctx.restore();
+ctx.font='40px sans-serif';
+ctx.fillText((idx+1)+' / '+ls.length,360,1120);
+ctx.font='bold 38px sans-serif';
+ctx.fillText('اتعلم لغات مع العالم',360,1200);
+if(t<total&&playing)requestAnimationFrame(draw);
+else playing=false;
+}
+function play(){
+playing=true;startTime=performance.now();
+requestAnimationFrame(draw);
+}
+function record(){
+play();
+let stream=cv.captureStream(30);
+let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+let chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+a.download='nexa-video.webm';a.click();
+};
+rec.start();
+setTimeout(function(){rec.stop()},lines().length*2200+1400);
+}
+play();
+</script>
+</body>
+</html>
