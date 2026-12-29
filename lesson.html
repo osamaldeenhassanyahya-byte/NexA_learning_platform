@@ -587,5 +587,34 @@ dur:30,rows:rows.slice(i,i+5)});
 if(slides[1])drawSlide(slides[1],1);
 };
 parseScript();
+  </script><script>
+let colorMap={red:'#e11d48',blue:'#2563eb',green:'#16a34a',
+yellow:'#facc15',white:'#ffffff',black:'#111111',orange:'#f97316',
+purple:'#9333ea',pink:'#ec4899',brown:'#92400e',grey:'#6b7280',
+gray:'#6b7280',gold:'#d4af37',silver:'#c0c0c0',turquoise:'#14b8a6',
+beige:'#e7d8b7',maroon:'#7f1d1d',cyan:'#06b6d4'};
+let emojiMap={book:'📚',water:'💧',school:'🏫',cat:'🐱',dog:'🐶',
+apple:'🍎',sun:'☀️',house:'🏠',car:'🚗',tree:'🌳',fish:'🐟',
+bird:'🐦',milk:'🥛',bread:'🍞',egg:'🥚',banana:'🍌',orange:'🍊'};
+let drawBeforeIcons=drawSlide;
+drawSlide=function(s,idx){
+drawBeforeIcons(s,idx);
+if(!s.rows)return;
+let n=s.rows.length,h=Math.min(88,(540-(n-1)*18)/n);
+s.rows.forEach(function(r,i){
+if(rowImages[r[0]])return;
+let y=135+i*(h+18),size=Math.min(h-12,70);
+let key=r[0].toLowerCase().replace(/[^a-z]/g,'');
+if(colorMap[key]){
+ctx.fillStyle=colorMap[key];
+ctx.beginPath();ctx.arc(100,y+h/2,size/2,0,7);ctx.fill();
+ctx.strokeStyle='#94a3b8';ctx.lineWidth=3;ctx.stroke();
+}else if(emojiMap[key]){
+ctx.font=size+'px sans-serif';ctx.textAlign='center';
+ctx.fillText(emojiMap[key],100,y+h/2+size/3);
+}
+});
+};
+parseScript();
   </script></body>
 </html>
