@@ -536,5 +536,33 @@ await loadImagesAuto();
 autoGenerate();
 };
 loadImagesAuto();
+  </script><script>
+loadImagesAuto=async function(){
+let words=[];
+slides.forEach(function(s){
+if(s.rows)s.rows.forEach(function(r){
+if(r[0]&&!rowImages[r[0]])words.push(r[0]);
+});
+});
+await Promise.all(words.map(function(w){
+return new Promise(function(resolve){
+let img=new Image();img.crossOrigin='anonymous';
+let done=false;
+function finish(){if(!done){done=true;resolve()}}
+img.onload=function(){
+rowImages[w]=img;
+if(slides[1])drawSlide(slides[1],1);
+finish();
+};
+img.onerror=finish;
+setTimeout(finish,25000);
+let clean=w.replace(/[^a-zA-Z ]/g,'').trim();
+img.src='https://image.pollinations.ai/prompt/'+
+encodeURIComponent('simple flat illustration of '+clean+
+', white background, no text')+
+'?width=256&height=256&seed=42';
+});
+}));
+};
   </script></body>
 </html>
