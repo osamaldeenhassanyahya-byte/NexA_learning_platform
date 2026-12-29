@@ -251,5 +251,33 @@ a.download='nexa-my-voice.webm';a.click();
 rec.start();
 setTimeout(function(){rec.stop()},lines().length*2200+1400);
 };
+  </script><script>
+let aiBtn=document.createElement('button');
+aiBtn.textContent='🎨 ولّد صورة حسب الدرس';
+aiBtn.style.background='#7c3aed';
+document.querySelectorAll('button')[0].before(aiBtn);
+
+aiBtn.onclick=function(){
+let topic=lines().find(function(s){
+return !/[\u0600-\u06FF]/.test(s);
+})||lines()[0];
+let prompt='colorful flat illustration about "'+topic+
+'", language learning, friendly, no text, vertical poster';
+aiBtn.textContent='⏳ جاري رسم الصورة... استنى شوية';
+let img=new Image();
+img.crossOrigin='anonymous';
+img.onload=function(){
+bgImg=img;
+aiBtn.textContent='🎨 ولّد صورة حسب الدرس';
+play();
+};
+img.onerror=function(){
+aiBtn.textContent='🎨 ولّد صورة حسب الدرس';
+alert('الصورة ما اتولدت، جرّب تاني بعد شوية');
+};
+img.src='https://image.pollinations.ai/prompt/'+
+encodeURIComponent(prompt)+
+'?width=720&height=1280&seed='+Math.floor(Math.random()*99999);
+};
   </script></body>
 </html>
