@@ -139,5 +139,125 @@ setTimeout(function(){rec.stop()},(audio.duration+1)*1000);
 }
 drawSlide(slides[0],0);
 </script>
-</body>
+<script>
+// ===== ١) ارفع نص الفيديو =====
+let scriptBox=document.createElement('textarea');
+scriptBox.rows=8;
+scriptBox.style.cssText='width:94%;padding:14px;border-radius:14px;font-size:15px';
+scriptBox.value=
+'العنوان | Greetings | التحيات\n'+
+'Hello! | مرحباً!\n'+
+'Good morning. | صباح الخير.\n'+
+'How are you? | كيف حالك؟\n'+
+"I'm fine, thank you. | أنا بخير، شكراً ليك.";
+document.querySelector('h2').after(scriptBox);
+let hint=document.createElement('div');
+hint.textContent='كل سطر: إنجليزي | عربي ، وسطر العنوان يبدأ بـ العنوان';
+hint.style.color='#666';scriptBox.after(hint);
+
+function parseScript(){
+let ls=scriptBox.value.split('\n').filter(function(s){return s.trim()});
+let title=ls[0].split('|').map(function(s){return s.trim()});
+slides=[{type:'title',dur:4},{
+title:title[1]||'Lesson',ar:title[2]||'',dur:30,
+rows:ls.slice(1).map(function(s){
+let p=s.split('|');return [(p[0]||'').trim(),(p[1]||'').trim()];
+})}];
+drawSlide(slides[1],1);
+}
+scriptBox.oninput=parseScript;
+
+// ===== ٢) صورتك مقدم في الفيديو =====
+let myPhoto=null;
+let photoInput=document.createElement('input');
+photoInput.type='file';photoInput.accept='image/*';
+photoInput.style.display='block';photoInput.style.margin='12px auto';
+let photoLabel=document.createElement('label');
+photoLabel.textContent='📸 ارفع صورتك:';
+hint.after(photoLabel,photoInput);
+photoInput.onchange=function(){
+let f=photoInput.files[0];if(!f)return;
+myPhoto=new Image();
+myPhoto.onload=function(){drawSlide(slides[1]||slides[0],1)};
+myPhoto.src=URL.createObjectURL(f);
+};
+let origDraw=drawSlide;
+drawSlide=function(s,idx){
+origDraw(s,idx);
+if(myPhoto){
+ctx.save();
+ctx.beginPath();ctx.arc(115,600,78,0,7);ctx.clip();
+let sc=Math.max(156/myPhoto.width,156/myPhoto.height);
+ctx.drawImage(myPhoto,115-myPhoto.width*sc/2,600-myPhoto.height*sc/2,
+myPhoto.width*sc,myPhoto.height*sc);
+ctx.restore();
+ctx.strokeStyle='#35b6d9';ctx.lineWidth=6;
+ctx.beginPath();ctx.arc(115,600,78,0,7);ctx.stroke();
+ctx.fillStyle='#0a2440';ctx.beginPath();
+ctx.roundRect(45,682,140,30,15);ctx.fill();
+ctx.fillStyle='#fff';ctx.font='bold 19px sans-serif';
+ctx.textAlign='center';ctx.fillText('NEXA',115,704);
+}
+};
+
+// ===== ٣) صورة ذكاء اصطناعي للدرس =====
+let aiImgBtn=document.createElement('button');
+aiImgBtn.textContent='🎨 ولّد صورة للدرس';
+photoInput.after(aiImgBtn);
+aiImgBtn.onclick=function(){
+parseScript();
+let topic=slides[1].title;
+aiImgBtn.textContent='⏳ جاري الرسم...';
+let img=new Image();img.crossOrigin='anonymous';
+img.onload=function(){
+myPhoto=img;aiImgBtn.textContent='🎨 ولّد صورة للدرس';
+drawSlide(slides[1],1);
+};
+img.onerror=function(){aiImgBtn.textContent='🎨 ولّد صورة للدرس'};
+img.src='https://image.pollinations.ai/prompt/'+
+encodeURIComponent('flat illustration about '+topic+', english lesson, no text')+
+'?width=512&height=512&seed='+Math.floor(Math.random()*9999);
+};
+
+// ===== ٤) توليد كامل بصوت تلقائي =====
+let autoBtn=document.createElement('button');
+autoBtn.textContent='🤖 ولّد الفيديو بصوت تلقائي';
+autoBtn.style.background='#00b578';
+aiImgBtn.after(autoBtn);
+autoBtn.onclick=async function(){
+parseScript();
+let ac=new AudioContext();
+let dest=ac.createMediaStreamDestination();
+let stream=new MediaStream([
+...cv.captureStream(30).getVideoTracks(),
+...dest.stream.getAudioTracks()]);
+let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+let chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+a.download='nexa-auto.webm';a.click();ac.close();
+};
+rec.start();
+drawSlide(slides[0],0);
+await new Promise(function(r){setTimeout(r,3000)});
+drawSlide(slides[1],1);
+for(let row of slides[1].rows){
+await new Promise(function(resolve){
+let audio=new Audio(
+'https://api.streamelements.com/kappa/v2/speech?voice=Brian&text='+
+encodeURIComponent(row[0]));
+audio.crossOrigin='anonymous';
+let src=ac.createMediaElementSource(audio);
+src.connect(dest);src.connect(ac.destination);
+audio.onended=function(){setTimeout(resolve,700)};
+audio.onerror=function(){setTimeout(resolve,1500)};
+audio.play().catch(function(){setTimeout(resolve,1500)});
+});
+}
+rec.stop();
+};
+parseScript();
+</script></body>
 </html>
