@@ -329,5 +329,88 @@ if(row[1])await speak(row[1],'ar-EG');
 await speak('شكراً لكم، نراكم في الدرس القادم','ar-EG');
 rec.stop();
 };
-</script></body>
+</script><script>
+let activeRow=-1;
+parseScript=function(){
+let blocks=scriptBox.value.split('\n---\n');
+slides=[{type:'title',dur:4}];
+blocks.forEach(function(block){
+let ls=block.split('\n').filter(function(s){return s.trim()});
+if(!ls.length)return;
+let title=ls[0].split('|').map(function(s){return s.trim()});
+slides.push({
+title:title[1]||title[0],ar:title[2]||'',dur:30,
+rows:ls.slice(1).map(function(s){
+let p=s.split('|');return [(p[0]||'').trim(),(p[1]||'').trim()];
+})});
+});
+drawSlide(slides[1],1);
+};
+let drawWithHighlight=drawSlide;
+drawSlide=function(s,idx){
+drawWithHighlight(s,idx);
+if(activeRow>=0&&s.rows){
+let n=s.rows.length,h=Math.min(88,(540-(n-1)*18)/n);
+let y=135+activeRow*(h+18);
+ctx.strokeStyle='#f5a623';ctx.lineWidth=5;
+ctx.beginPath();ctx.roundRect(50,y-5,1180,h+10,18);ctx.stroke();
+}
+};
+scriptBox.value=
+'العنوان | Greetings | التحيات\n'+
+'Hello! | مرحباً!\n'+
+'Good morning. | صباح الخير.\n'+
+'---\n'+
+'العنوان | Basic Words | كلمات أساسية\n'+
+'Book | كتاب\n'+
+'Water | ماء\n'+
+'School | مدرسة';
+autoBtn.onclick=async function(){
+parseScript();
+let ac=new AudioContext();
+let dest=ac.createMediaStreamDestination();
+let stream=new MediaStream([
+...cv.captureStream(30).getVideoTracks(),
+...dest.stream.getAudioTracks()]);
+let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+let chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+a.download='nexa-lesson.webm';a.click();ac.close();
+autoBtn.textContent='🤖 ولّد الفيديو بصوت تلقائي';
+};
+async function speak(text,lang){
+await new Promise(function(resolve){
+let audio=new Audio(rvUrl(text,lang));
+audio.crossOrigin='anonymous';
+try{
+let src=ac.createMediaElementSource(audio);
+src.connect(dest);src.connect(ac.destination);
+}catch(e){}
+audio.onended=function(){setTimeout(resolve,600)};
+audio.onerror=function(){setTimeout(resolve,1200)};
+audio.play().catch(function(){setTimeout(resolve,1200)});
+});
+}
+autoBtn.textContent='⏳ جاري التوليد... ما تقفل الصفحة';
+rec.start();
+activeRow=-1;drawSlide(slides[0],0);
+await speak('Welcome to NEXA','en-US');
+for(let i=1;i<slides.length;i++){
+activeRow=-1;drawSlide(slides[i],i);
+await speak(slides[i].title,'en-US');
+for(let r=0;r<slides[i].rows.length;r++){
+activeRow=r;drawSlide(slides[i],i);
+await speak(slides[i].rows[r][0],'en-US');
+if(slides[i].rows[r][1])await speak(slides[i].rows[r][1],'ar-EG');
+}
+}
+activeRow=-1;drawSlide(slides[slides.length-1],slides.length-1);
+await speak('شكراً لكم، نراكم في الدرس القادم','ar-EG');
+rec.stop();
+};
+parseScript();
+  </script></body>
 </html>
