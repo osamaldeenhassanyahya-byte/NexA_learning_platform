@@ -259,5 +259,28 @@ audio.play().catch(function(){setTimeout(resolve,1500)});
 rec.stop();
 };
 parseScript();
+</script><script>
+let testBtn=document.createElement('button');
+testBtn.textContent='🔊 اختبار مصادر الصوت';
+testBtn.style.background='#f59e0b';
+document.querySelector('h2').after(testBtn);
+testBtn.onclick=async function(){
+let sources=[
+['ResponsiveVoice','https://code.responsivevoice.org/getvoice.php?t=Hello%20everyone&tl=en-US&sv=g1&vn=&pitch=0.5&rate=0.5&vol=1'],
+['Google','https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en&q=Hello%20everyone'],
+['StreamElements','https://api.streamelements.com/kappa/v2/speech?voice=Brian&text=Hello%20everyone']
+];
+for(let s of sources){
+testBtn.textContent='⏳ بجرب '+s[0];
+let ok=await new Promise(function(resolve){
+let a=new Audio(s[1]);
+a.oncanplaythrough=function(){a.play();resolve(true)};
+a.onerror=function(){resolve(false)};
+setTimeout(function(){resolve(false)},6000);
+});
+if(ok){alert('اشتغل مصدر: '+s[0]+' ✅ سمعت الصوت؟');break}
+}
+testBtn.textContent='🔊 اختبار مصادر الصوت';
+};
 </script></body>
 </html>
