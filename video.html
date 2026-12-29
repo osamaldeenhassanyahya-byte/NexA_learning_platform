@@ -279,5 +279,116 @@ img.src='https://image.pollinations.ai/prompt/'+
 encodeURIComponent(prompt)+
 '?width=720&height=1280&seed='+Math.floor(Math.random()*99999);
 };
-  </script></body>
+  </script><script>
+// ===== الشكل الاحترافي =====
+draw=function(now){
+let ls=lines(),per=2200,total=ls.length*per+1200;
+let t=now-startTime;
+let th=themes[document.getElementById('theme').value];
+let g=ctx.createLinearGradient(0,0,720,1280);
+g.addColorStop(0,th[0]);g.addColorStop(1,th[1]);
+ctx.fillStyle=g;ctx.fillRect(0,0,720,1280);
+ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,900,720,380);
+ctx.fillStyle='rgba(255,255,255,.12)';
+for(let i=0;i<5;i++){
+ctx.beginPath();
+ctx.arc(80+i*150,180+Math.sin(t/800+i)*30,70,0,7);ctx.fill();
+}
+ctx.textAlign='center';ctx.fillStyle='#fff';
+ctx.font='bold 46px sans-serif';
+ctx.fillText('🌍 NexA',360,110);
+ctx.font='30px sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';
+ctx.fillText('اتعلم لغات مع العالم',360,160);
+let idx=Math.min(Math.floor(t/per),ls.length-1);
+let local=(t-idx*per)/per;
+let ease=1-Math.pow(1-Math.min(local*2.5,1),3);
+ctx.save();
+ctx.globalAlpha=ease;
+ctx.translate(360,600+(1-ease)*60);
+ctx.fillStyle='rgba(255,255,255,.16)';
+ctx.beginPath();ctx.roundRect(-300,-170,600,340,36);ctx.fill();
+ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;ctx.stroke();
+ctx.fillStyle='#fff';ctx.font='bold 68px sans-serif';
+let words=ls[idx].split(' '),rows=[],row='';
+words.forEach(function(w){
+if((row+' '+w).length>15){rows.push(row);row=w}else row+=' '+w;
+});
+rows.push(row);
+rows.forEach(function(r,i){
+ctx.fillText(r.trim(),0,(i-(rows.length-1)/2)*88+22);
+});
+ctx.restore();
+for(let i=0;i<ls.length;i++){
+ctx.fillStyle=i<=idx?'#fff':'rgba(255,255,255,.35)';
+ctx.beginPath();ctx.roundRect(360-(ls.length*46)/2+i*46,1010,34,8,4);ctx.fill();
+}
+ctx.fillStyle='#fff';ctx.font='bold 34px sans-serif';
+ctx.fillText('تابعنا لدرس كل يوم ✨',360,1130);
+if(t<total&&playing)requestAnimationFrame(draw);
+else playing=false;
+};
+
+// ===== صوتك الثابت: تسجيل مرة واحدة =====
+let saveVoiceBtn=document.createElement('button');
+saveVoiceBtn.textContent=localStorage.getItem('nexaVoice')?
+'🎙️ صوتك محفوظ ✅ سجّل من جديد':'🎙️ سجّل صوتك مرة واحدة';
+saveVoiceBtn.style.background='#e11d48';
+document.querySelectorAll('button')[0].before(saveVoiceBtn);
+
+saveVoiceBtn.onclick=async function(){
+let mic;
+try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}
+catch(e){alert('افتح في كروم واسمح بالمايك');return}
+saveVoiceBtn.textContent='🔴 سجّل هسي... اضغط للإيقاف';
+let rec=new MediaRecorder(mic),chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+mic.getTracks().forEach(function(tr){tr.stop()});
+let blob=new Blob(chunks,{type:rec.mimeType});
+let reader=new FileReader();
+reader.onload=function(){
+try{
+localStorage.setItem('nexaVoice',reader.result);
+saveVoiceBtn.textContent='🎙️ صوتك محفوظ ✅ سجّل من جديد';
+alert('اتحفظ صوتك، حيتركب براهو في كل فيديو');
+}catch(e){alert('التسجيل طويل، سجّل أقصر من دقيقة')}
+};
+reader.readAsDataURL(blob);
+};
+rec.start();
+saveVoiceBtn.onclick=function(){rec.stop()};
+};
+
+// ===== توليد بالصوت المحفوظ تلقائياً =====
+let autoBtn=document.createElement('button');
+autoBtn.textContent='🎬 ولّد بصوتي الثابت';
+autoBtn.style.background='#111827';
+saveVoiceBtn.after(autoBtn);
+autoBtn.onclick=function(){
+let saved=localStorage.getItem('nexaVoice');
+if(!saved){alert('سجّل صوتك أول بالزر الأحمر');return}
+let audio=new Audio(saved);
+let ac=new AudioContext();
+let src=ac.createMediaElementSource(audio);
+let dest=ac.createMediaStreamDestination();
+src.connect(dest);src.connect(ac.destination);
+play();audio.play();
+let stream=new MediaStream([
+...cv.captureStream(30).getVideoTracks(),
+...dest.stream.getAudioTracks()
+]);
+let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+let chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+a.download='nexa-pro.webm';a.click();ac.close();
+};
+rec.start();
+setTimeout(function(){rec.stop()},
+Math.max(lines().length*2200+1400,(audio.duration||0)*1000+500));
+};
+play();
+                            </script></body>
 </html>
