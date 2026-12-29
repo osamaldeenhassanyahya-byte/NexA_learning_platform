@@ -282,5 +282,52 @@ if(ok){alert('اشتغل مصدر: '+s[0]+' ✅ سمعت الصوت؟');break}
 }
 testBtn.textContent='🔊 اختبار مصادر الصوت';
 };
+</script><script>
+function rvUrl(text,lang){
+return 'https://code.responsivevoice.org/getvoice.php?t='+
+encodeURIComponent(text)+'&tl='+lang+
+'&sv=g1&vn=&pitch=0.5&rate=0.45&vol=1';
+}
+autoBtn.onclick=async function(){
+parseScript();
+let ac=new AudioContext();
+let dest=ac.createMediaStreamDestination();
+let stream=new MediaStream([
+...cv.captureStream(30).getVideoTracks(),
+...dest.stream.getAudioTracks()]);
+let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+let chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+a.download='nexa-auto.webm';a.click();ac.close();
+autoBtn.textContent='🤖 ولّد الفيديو بصوت تلقائي';
+};
+async function speak(text,lang){
+await new Promise(function(resolve){
+let audio=new Audio(rvUrl(text,lang));
+audio.crossOrigin='anonymous';
+try{
+let src=ac.createMediaElementSource(audio);
+src.connect(dest);src.connect(ac.destination);
+}catch(e){}
+audio.onended=function(){setTimeout(resolve,600)};
+audio.onerror=function(){setTimeout(resolve,1200)};
+audio.play().catch(function(){setTimeout(resolve,1200)});
+});
+}
+autoBtn.textContent='⏳ جاري التوليد... ما تقفل الصفحة';
+rec.start();
+drawSlide(slides[0],0);
+await speak('Welcome to NEXA','en-US');
+drawSlide(slides[1],1);
+for(let row of slides[1].rows){
+await speak(row[0],'en-US');
+if(row[1])await speak(row[1],'ar-EG');
+}
+await speak('شكراً لكم، نراكم في الدرس القادم','ar-EG');
+rec.stop();
+};
 </script></body>
 </html>
