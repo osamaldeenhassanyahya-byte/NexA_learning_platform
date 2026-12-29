@@ -801,5 +801,26 @@ mouthOpen=0;headBob=0;
 if(lastSlide)drawSlide(lastSlide,lastIdx);
 }
 },130);
+   </script><script>
+let presenterOn=false;
+let bigFaceDraw=drawSlide;
+drawSlide=function(s,idx){
+if(presenterOn){bigFaceDraw(s,idx)}
+else{drawBeforeBigFace(s,idx)}
+};
+let presenterBtn=document.createElement('button');
+presenterBtn.textContent='🎙️ وضع المقدّم المتكلم: مقفول';
+presenterBtn.style.background='#6b7280';
+autoBtn.after(presenterBtn);
+presenterBtn.onclick=function(){
+presenterOn=!presenterOn;
+presenterBtn.textContent=presenterOn?
+'🎙️ وضع المقدّم المتكلم: شغال ✅':
+'🎙️ وضع المقدّم المتكلم: مقفول';
+presenterBtn.style.background=presenterOn?'#db2777':'#6b7280';
+if(presenterOn&&!myPhoto)alert('ارفع صورتك أول من خانة ارفع صورتك');
+if(slides[1])drawSlide(slides[1],1);
+};
+if(slides[1])drawSlide(slides[1],1);
    </script></body>
 </html>
