@@ -96,5 +96,19 @@ setTimeout(function(){rec.stop()},lines().length*2200+1400);
 }
 play();
 </script>
-</body>
+<script>
+let drawToken=0;
+play=function(){
+playing=true;startTime=performance.now();
+let my=++drawToken;
+function frame(now){
+if(my!==drawToken)return;
+ctx.setTransform(1,0,0,1,0,0);
+draw(now);
+if(playing)requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+};
+play();
+</script></body>
 </html>
