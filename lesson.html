@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXA محاضرة</title>
+<style>
+body{font-family:sans-serif;background:#f5f6f8;margin:0;padding:16px;text-align:center}
+button{background:#0b2a4a;color:#fff;border:0;padding:14px 24px;border-radius:30px;font-size:16px;margin:6px}
+canvas{width:min(96vw,720px);border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+input{display:block;margin:14px auto}
+</style>
+</head>
+<body>
+<h2>🎓 NEXA محاضرة</h2>
+<label>🎙️ ارفع ملف صوتك:</label>
+<input type="file" id="voiceFile" accept="audio/*,video/*">
+<button onclick="preview()">▶️ معاينة</button>
+<button onclick="generate()">🎬 توليد الفيديو بالصوت</button>
+<br><br>
+<canvas id="cv" width="1280" height="720"></canvas>
+<script>
+let cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let slides=[
+{type:'title',dur:4},
+{title:'Welcome to NEXA',ar:'مرحباً بكم في NEXA',dur:25,rows:[
+['Hello everyone! Welcome to NEXA English Language Course.','مرحباً بالجميع! أهلاً بكم في دورة اللغة الإنجليزية بمنصة NEXA.'],
+['في رحلتنا دي حنتعلم الإنجليزية خطوة بخطوة، من الأساسيات، وبشرح عربي سوداني مبسط.','ما محتاج تكون عندك خلفية سابقة؛ المهم الرغبة في التعلم والاستمرار.']]},
+{title:'Why Learn English?',ar:'لماذا نتعلم اللغة الإنجليزية؟',dur:31,rows:[
+['English is an international language.','الإنجليزية لغة عالمية.'],
+['It helps us communicate.','بتساعدنا نتواصل مع الناس حول العالم.'],
+['It opens job opportunities.','بتفتح لينا فرص عمل.'],
+['It helps us in education.','بتساعدنا في الدراسة والتعليم.'],
+['It is useful for traveling.','مفيدة في السفر.']]},
+{title:'The English Alphabet',ar:'الحروف الإنجليزية',dur:58,rows:[
+['The English alphabet has 26 letters.','الأبجدية الإنجليزية تتكوّن من 26 حرفاً.'],
+['A B C D E F G H I J K L M','N O P Q R S T U V W X Y Z'],
+['Capital letters = الحروف الكبيرة','Small letters = الحروف الصغيرة']]},
+{title:'Uppercase and Lowercase',ar:'الحروف الكبيرة والصغيرة',dur:62,rows:[
+['A a    B b    C c    D d    E e','F f    G g    H h    I i    J j'],
+['A and a are the same letter, but they have different shapes.','الحرف الكبير والصغير نفس الحرف، لكن الشكل مختلف.']]},
+{title:'Basic English Words',ar:'كلمات إنجليزية أساسية',dur:44,rows:[
+['Apple = تفاحة','Book = كتاب'],['Cat = قطة','Dog = كلب'],
+['Sun = شمس','Water = ماء'],['House = منزل','School = مدرسة']]},
+{title:'Greetings and Introductions',ar:'التحيات والتعارف',dur:66,rows:[
+['Hello!','مرحباً!'],['Good morning.','صباح الخير.'],
+['How are you?','كيف حالك؟'],["I'm fine, thank you.",'أنا بخير، شكراً ليك.'],
+['And you?','وأنت؟'],['Goodbye.','مع السلامة.']]},
+{title:'Practice and Homework',ar:'التدريب والواجب المنزلي',dur:55,rows:[
+['1. Translate: Hello.  2. Translate: Good morning.','١. اكتب الحروف من A إلى Z.'],
+['3. What does "Book" mean?  4. Say the alphabet A to Z.','٢. اكتب كل حرف كبيراً وصغيراً. ٣. احفظ الكلمات الجديدة.'],
+['Congratulations! You have completed Lesson 01.','أحسنتم! أكملتم المحاضرة الأولى.']]}
+];
+function card(x,y,w,h,text,color,size){
+ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x,y,w,h,16);ctx.fill();
+ctx.strokeStyle='#d7e0ea';ctx.stroke();
+ctx.fillStyle=color;ctx.font='bold '+size+'px sans-serif';
+ctx.textAlign='center';
+let words=text.split(' '),rows=[],row='';
+words.forEach(function(wd){
+if(ctx.measureText(row+' '+wd).width>w-40){rows.push(row);row=wd}
+else row+=' '+wd;
+});
+rows.push(row);
+rows.forEach(function(r,i){
+ctx.fillText(r.trim(),x+w/2,y+h/2+(i-(rows.length-1)/2)*(size+10)+size/3);
+});
+}
+function drawSlide(s,idx){
+if(s.type==='title'){
+ctx.fillStyle='#0a2440';ctx.fillRect(0,0,1280,720);
+ctx.fillStyle='#1e7fd9';ctx.fillRect(70,90,10,540);ctx.fillRect(1200,90,10,540);
+ctx.fillStyle='#35b6d9';ctx.fillRect(95,130,7,460);
+ctx.textAlign='center';
+ctx.fillStyle='#fff';ctx.font='bold 72px sans-serif';
+ctx.fillText('NEXA',640,210);
+ctx.fillStyle='#35b6d9';ctx.font='bold 38px sans-serif';
+ctx.fillText('ENGLISH FROM ZERO TO MASTERY',640,280);
+ctx.fillStyle='#fff';ctx.font='bold 44px sans-serif';
+ctx.fillText('Lesson 01: Introduction to English',640,390);
+ctx.font='36px sans-serif';
+ctx.fillText('المحاضرة الأولى: مقدمة في اللغة الإنجليزية',640,465);
+ctx.fillStyle='#f5a623';ctx.font='bold 32px sans-serif';
+ctx.fillText('A1 Beginner  |  المستوى المبتدئ',640,570);
+return;
+}
+ctx.fillStyle='#eaf1f8';ctx.fillRect(0,0,1280,720);
+ctx.fillStyle='#0a2440';ctx.fillRect(0,0,1280,105);
+ctx.textAlign='right';ctx.fillStyle='#fff';
+ctx.font='bold 42px sans-serif';ctx.fillText(s.title,1220,55);
+ctx.fillStyle='#35b6d9';ctx.font='24px sans-serif';ctx.fillText(s.ar,1220,92);
+let n=s.rows.length,h=Math.min(88,(540-(n-1)*18)/n);
+s.rows.forEach(function(r,i){
+let y=135+i*(h+18);
+card(55,y,565,h,r[0],'#1463a8',27);
+card(660,y,565,h,r[1],'#222',27);
+});
+ctx.textAlign='left';ctx.fillStyle='#7a8a99';ctx.font='20px sans-serif';
+ctx.fillText('NEXA • English From Zero to Mastery',55,695);
+ctx.textAlign='center';ctx.fillText('0'+(idx+1),640,695);
+}
+let timer=null;
+function playSlides(scale){
+clearInterval(timer);
+let i=0;drawSlide(slides[0],0);
+function next(){
+i++;if(i>=slides.length){clearInterval(timer);return}
+drawSlide(slides[i],i);
+timer=setTimeout(next,slides[i].dur*1000*scale);
+}
+timer=setTimeout(next,slides[0].dur*1000*scale);
+}
+function preview(){playSlides(0.15)}
+async function generate(){
+let file=document.getElementById('voiceFile').files[0];
+if(!file){alert('ارفع ملف صوتك أول');return}
+let audio=new Audio(URL.createObjectURL(file));
+await new Promise(function(r){audio.onloadedmetadata=r});
+let total=slides.reduce(function(a,s){return a+s.dur},0);
+let scale=(audio.duration||total)/total;
+let ac=new AudioContext();
+let src=ac.createMediaElementSource(audio);
+let dest=ac.createMediaStreamDestination();
+src.connect(dest);src.connect(ac.destination);
+playSlides(scale);audio.play();
+let stream=new MediaStream([
+...cv.captureStream(30).getVideoTracks(),
+...dest.stream.getAudioTracks()]);
+let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+let chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+a.download='nexa-lesson01.webm';a.click();ac.close();
+};
+rec.start();
+setTimeout(function(){rec.stop()},(audio.duration+1)*1000);
+}
+drawSlide(slides[0],0);
+</script>
+</body>
+</html>
