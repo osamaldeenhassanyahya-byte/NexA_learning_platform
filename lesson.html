@@ -486,5 +486,55 @@ aiScriptBtn.textContent='🧠 اكتب لي الدرس بالذكاء';
 alert('ما قدر يكتب، جرّب تاني');
 }
 };
+  </script><script>
+let loadingImages=false;
+async function loadImagesAuto(){
+if(loadingImages)return;
+loadingImages=true;
+let words=[];
+slides.forEach(function(s){
+if(s.rows)s.rows.forEach(function(r){
+if(r[0]&&!rowImages[r[0]])words.push(r[0]);
+});
+});
+for(let w of words){
+await new Promise(function(resolve){
+let img=new Image();img.crossOrigin='anonymous';
+img.onload=function(){
+rowImages[w]=img;
+if(slides[1])drawSlide(slides[1],1);
+resolve();
+};
+img.onerror=function(){resolve()};
+let clean=w.replace(/[^a-zA-Z ]/g,'').trim();
+img.src='https://image.pollinations.ai/prompt/'+
+encodeURIComponent('simple flat illustration of '+clean+
+', white background, no text')+
+'?width=256&height=256&seed=42';
+});
+}
+loadingImages=false;
+}
+// مراقبة النص: أي تغيير، بعد ثانيتين تولّد الصور براها
+let lastScript='',stableTimer=null;
+setInterval(function(){
+if(scriptBox.value!==lastScript){
+lastScript=scriptBox.value;
+clearTimeout(stableTimer);
+stableTimer=setTimeout(function(){
+parseScript();
+loadImagesAuto();
+},2000);
+}
+},800);
+// وقبل توليد الفيديو تتأكد الصور كلها جاهزة
+let autoGenerate=autoBtn.onclick;
+autoBtn.onclick=async function(){
+parseScript();
+autoBtn.textContent='⏳ بجهّز صور الكلمات...';
+await loadImagesAuto();
+autoGenerate();
+};
+loadImagesAuto();
   </script></body>
 </html>
