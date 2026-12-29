@@ -972,5 +972,79 @@ setInterval(function(){
 if(proBtn.textContent.indexOf('🔴')===-1&&myPhoto)
 drawPro('معاينة الحركة',0,0.5);
 },90);
-  </script></body>
+  </script><script>
+// ===== شريط الإضافات =====
+let bar=document.createElement('div');
+bar.style.cssText='background:#0a2440;padding:14px;border-radius:16px;margin:14px 0;text-align:center';
+bar.innerHTML='<h3 style="color:#fff;margin:4px">🚀 إضافات صانع الفيديوهات</h3>';
+document.body.prepend(bar);
+
+function mkBtn(t,bg,fn){
+let b=document.createElement('button');
+b.textContent=t;b.style.background=bg;b.onclick=fn;
+bar.appendChild(b);return b;
+}
+
+// ===== ١) المقاس العمودي 9:16 =====
+let vertical=false;
+mkBtn('📱 عمودي تيك توك',' #7c3aed',function(){
+vertical=!vertical;
+if(vertical){cv.width=720;cv.height=1280;}
+else{cv.width=1280;cv.height=720;}
+cv.style.width='100%';cv.style.maxWidth=vertical?'380px':'100%';
+this.textContent=vertical?'🖥️ أفقي يوتيوب':'📱 عمودي تيك توك';
+drawSlide(slides[1]||slides[0],1);
+});
+
+// ===== ٢) القوالب الجاهزة =====
+let templates={
+'📚 كلمة اليوم':
+'العنوان | Word of the Day | كلمة اليوم\n'+
+'Success | النجاح\n'+
+'Success needs patience. | النجاح يحتاج صبراً.\n'+
+'Never give up! | لا تستسلم أبداً!',
+'❓ سؤال وجواب':
+'العنوان | Quiz Time | وقت الأسئلة\n'+
+'What is the past of go? | ما ماضي go؟\n'+
+'The answer is went. | الجواب went.',
+'📣 إعلان':
+'العنوان | NEXA | منصة نكسا\n'+
+'Learn English from zero. | اتعلم الإنجليزي من الصفر.\n'+
+'Download NEXA now! | نزّل نكسا الآن!'
+};
+Object.keys(templates).forEach(function(name){
+mkBtn(name,'#0e7490',function(){
+scriptBox.value=templates[name];
+parseScript();
+scriptBox.scrollIntoView({behavior:'smooth'});
+});
+});
+
+// ===== ٣) الخاتمة الثابتة =====
+window.drawOutro=function(){
+let W=cv.width,H=cv.height;
+let g=ctx.createLinearGradient(0,0,0,H);
+g.addColorStop(0,'#071a33');g.addColorStop(1,'#5b21b6');
+ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.textAlign='center';
+ctx.fillStyle='#fff';
+ctx.font='bold '+(W*0.16)+'px sans-serif';
+ctx.fillText('NEXA',W/2,H*0.38);
+ctx.fillStyle='#35b6d9';
+ctx.font='bold '+(W*0.055)+'px sans-serif';
+ctx.fillText('من الصفر إلى الإتقان',W/2,H*0.47);
+ctx.fillStyle='#f5a623';ctx.beginPath();
+ctx.roundRect(W*0.15,H*0.56,W*0.7,H*0.09,30);ctx.fill();
+ctx.fillStyle='#071a33';
+ctx.font='bold '+(W*0.06)+'px sans-serif';
+ctx.fillText('نزّل التطبيق الآن 📲',W/2,H*0.56+H*0.062);
+ctx.fillStyle='#fff';
+ctx.font=(W*0.045)+'px sans-serif';
+ctx.fillText('تبادل اللغات مجاناً 🌍',W/2,H*0.76);
+};
+mkBtn('🎬 عاين الخاتمة','#db2777',function(){
+drawOutro();
+setTimeout(function(){drawSlide(slides[1]||slides[0],1)},3000);
+});
+           </script></body>
 </html>
