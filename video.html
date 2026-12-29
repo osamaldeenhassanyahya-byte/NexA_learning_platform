@@ -178,5 +178,41 @@ ac.close();
 rec.start();
 setTimeout(function(){rec.stop()},total);
 };
-</script></body>
+</script><script>
+let preset=document.createElement('select');
+preset.innerHTML=
+'<option value="">📚 اختار درس جاهز...</option>'+
+'<option value="0">🇫🇷 تحيات فرنسية</option>'+
+'<option value="1">🇬🇧 تحيات إنجليزية</option>'+
+'<option value="2">🇫🇷 في المقهى</option>'+
+'<option value="3">💪 عبارات تحفيزية</option>';
+document.getElementById('txt').before(preset);
+let lessons=[
+'Bonjour !\nأهلاً وسهلاً\nMerci beaucoup\nشكراً جزيلاً\nÀ bientôt !\nإلى اللقاء قريباً',
+'Hello !\nمرحباً\nHow are you?\nكيف حالك؟\nI am fine, thanks\nأنا بخير، شكراً',
+'Un café, s\'il vous plaît\nقهوة من فضلك\nCombien ça coûte ?\nبكم هذا؟\nL\'addition, merci\nالحساب، شكراً',
+'كل يوم كلمة جديدة\nبعد سنة ٣٦٥ كلمة\nابدأ اليوم\nمع NexA 🌍'
+];
+preset.onchange=function(){
+if(preset.value==='')return;
+document.getElementById('txt').value=lessons[preset.value];
+play();
+};
+let shareBtn=document.createElement('button');
+shareBtn.textContent='📤 مشاركة آخر فيديو';
+shareBtn.onclick=async function(){
+if(!window.lastVideo){alert('ولّد فيديو أول');return}
+let file=new File([window.lastVideo],'nexa-video.webm',{type:'video/webm'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+await navigator.share({files:[file],title:'NexA'});
+}else alert('المشاركة ما مدعومة هنا، الفيديو منزّل عندك');
+};
+document.querySelectorAll('button')[1].after(shareBtn);
+let prevRecord=record;
+record=function(){
+prevRecord();
+let origCreate=URL.createObjectURL;
+};
+let obs=setInterval(function(){},9999);
+  </script></body>
 </html>
