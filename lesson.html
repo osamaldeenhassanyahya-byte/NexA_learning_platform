@@ -775,5 +775,31 @@ ctx.fillText(emojiMap2[key],100,y+h/2+size/3);
 });
 };
 parseScript();
-  </script></body>
+  </script><script>
+let lastSlide=null,lastIdx=0,mouthOpen=0,headBob=0;
+let drawBeforeTalk=drawSlide;
+drawSlide=function(s,idx){
+lastSlide=s;lastIdx=idx;
+drawBeforeTalk(s,idx);
+if(myPhoto&&mouthOpen>0){
+ctx.fillStyle='#7f1d1d';
+ctx.beginPath();
+ctx.ellipse(115,632+headBob,17,mouthOpen,0,0,7);
+ctx.fill();
+ctx.fillStyle='#fff';
+ctx.fillRect(101,632+headBob-mouthOpen,28,5);
+}
+};
+setInterval(function(){
+let talking=autoBtn.textContent.indexOf('🔴')>-1;
+if(talking&&myPhoto&&lastSlide){
+mouthOpen=4+Math.random()*13;
+headBob=Math.random()*4-2;
+drawSlide(lastSlide,lastIdx);
+}else if(mouthOpen!==0){
+mouthOpen=0;headBob=0;
+if(lastSlide)drawSlide(lastSlide,lastIdx);
+}
+},130);
+   </script></body>
 </html>
