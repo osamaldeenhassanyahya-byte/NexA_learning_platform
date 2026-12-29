@@ -822,5 +822,120 @@ if(presenterOn&&!myPhoto)alert('ارفع صورتك أول من خانة ارف�
 if(slides[1])drawSlide(slides[1],1);
 };
 if(slides[1])drawSlide(slides[1],1);
-   </script></body>
+   </script><script>
+let proBox=document.createElement('div');
+proBox.innerHTML='<h3>🎬 فيديو احترافي: صورتك + نصك</h3>';
+proBox.style.cssText='background:#fff;padding:16px;border-radius:16px;margin:14px 0';
+let proText=document.createElement('textarea');
+proText.placeholder='الصق أي نص هنا، عربي أو إنجليزي، وهو حيتكلم بيهو...';
+proText.style.cssText='width:94%;height:110px;padding:12px;border-radius:12px;font-size:16px';
+let proBtn=document.createElement('button');
+proBtn.textContent='🎬 ولّد الفيديو الاحترافي';
+proBtn.style.background='#db2777';
+proBox.append(proText,proBtn);
+document.body.prepend(proBox);
+
+function drawPro(sentence,wordIdx,progress){
+let g=ctx.createLinearGradient(0,0,1280,720);
+g.addColorStop(0,'#071a33');g.addColorStop(1,'#0e4d6e');
+ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);
+if(myPhoto){
+ctx.save();ctx.globalAlpha=0.25;
+ctx.drawImage(myPhoto,0,0,1280,720);ctx.restore();
+let cx=300,cy=320,r=210;
+ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();
+let crop=Math.min(myPhoto.width,myPhoto.height)*0.8;
+ctx.drawImage(myPhoto,(myPhoto.width-crop)/2,0,crop,crop,
+cx-r,cy-r,r*2,r*2);
+ctx.restore();
+ctx.strokeStyle='#f5a623';ctx.lineWidth=8;
+ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+if(mouthOpen>0){
+ctx.fillStyle='#7f1d1d';ctx.beginPath();
+ctx.ellipse(cx,cy+95,36,mouthOpen*2,0,0,7);ctx.fill();
+}
+}
+ctx.fillStyle='#fff';ctx.font='bold 44px sans-serif';
+ctx.textAlign='center';ctx.fillText('NEXA',1040,110);
+ctx.fillStyle='#35b6d9';ctx.font='26px sans-serif';
+ctx.fillText('From Zero to Mastery',1040,150);
+// الترجمة
+ctx.fillStyle='rgba(0,0,0,0.65)';ctx.beginPath();
+ctx.roundRect(90,565,1100,105,20);ctx.fill();
+let words=sentence.split(' ');
+ctx.font='bold 40px sans-serif';
+let line='',lines=[];
+words.forEach(function(w,i){
+let t=(i===wordIdx?'【'+w+'】':w);
+if((line+' '+t).length>42){lines.push(line);line=t}
+else line=line?line+' '+t:t;
+});
+lines.push(line);
+ctx.fillStyle='#fff';
+lines.slice(0,2).forEach(function(l,i){
+ctx.fillText(l,640,620+i*46);
+});
+// شريط التقدم
+ctx.fillStyle='rgba(255,255,255,0.25)';
+ctx.fillRect(0,712,1280,8);
+ctx.fillStyle='#f5a623';ctx.fillRect(0,712,1280*progress,8);
+}
+
+proBtn.onclick=async function(){
+if(!myPhoto){alert('ارفع صورتك أول من خانة ارفع صورتك تحت');return}
+let text=proText.value.trim();
+if(!text){alert('الصق النص أول');return}
+let sentences=text.split(/(?<=[.!؟\n])\s*/)
+.map(function(s){return s.trim()}).filter(Boolean);
+let ac=new AudioContext();await ac.resume();
+let dest=ac.createMediaStreamDestination();
+let stream=new MediaStream([
+...cv.captureStream(30).getVideoTracks(),
+...dest.stream.getAudioTracks()]);
+let rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+let chunks=[];
+rec.ondataavailable=function(e){chunks.push(e.data)};
+rec.onstop=function(){
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+a.download='nexa-pro.webm';a.click();ac.close();
+proBtn.textContent='🎬 ولّد الفيديو الاحترافي';
+alert('خلص ✅ الفيديو نزل');
+};
+proBtn.textContent='🔴 بسجّل... ما تقفل الصفحة';
+rec.start();
+for(let i=0;i<sentences.length;i++){
+let s=sentences[i];
+let lang=/[\u0600-\u06FF]/.test(s)?'ar-EG':'en-US';
+let words=s.split(' '),start=Date.now();
+let est=Math.max(1800,s.length*95);
+let timer=setInterval(function(){
+mouthOpen=5+Math.random()*12;
+let p=Math.min(1,(Date.now()-start)/est);
+drawPro(s,Math.floor(p*words.length),i/sentences.length);
+},140);
+await Promise.race([
+new Promise(function(resolve){
+let audio=new Audio(
+'https://code.responsivevoice.org/getvoice.php?t='+
+encodeURIComponent(s)+'&tl='+lang+
+'&sv=g1&vn=&pitch=0.5&rate=0.45&vol=1');
+audio.crossOrigin='anonymous';
+try{
+let src=ac.createMediaElementSource(audio);
+src.connect(dest);src.connect(ac.destination);
+}catch(e){}
+audio.onended=function(){setTimeout(resolve,400)};
+audio.onerror=function(){setTimeout(resolve,800)};
+audio.play().catch(function(){setTimeout(resolve,800)});
+}),
+new Promise(function(r){setTimeout(r,20000)})
+]);
+clearInterval(timer);mouthOpen=0;
+}
+drawPro('شكراً لكم',0,1);
+await new Promise(function(r){setTimeout(r,1200)});
+rec.stop();
+};
+  </script></body>
 </html>
