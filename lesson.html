@@ -443,5 +443,48 @@ aiScriptBtn.textContent='🧠 اكتب لي الدرس بالذكاء';
 alert('ما قدر يكتب، جرّب تاني');
 }
 };
+  </script><script>
+aiScriptBtn.onclick=async function(){
+let topic=topicInput.value.trim();
+if(!topic){alert('اكتب موضوع الدرس أول');return}
+aiScriptBtn.textContent='⏳ الذكاء بيكتب الدرس...';
+let prompt='Write an English lesson for Arabic beginners about: '+topic+
+'. Copy this exact format and structure, only change the content:\n'+
+'العنوان | Greetings | التحيات\n'+
+'Hello! | مرحباً!\n'+
+'Good morning. | صباح الخير.\n'+
+'How are you? | كيف حالك؟\n'+
+'Thank you. | شكراً لك.\n'+
+'Goodbye. | مع السلامة.\n'+
+'---\n'+
+'العنوان | More Greetings | تحيات إضافية\n'+
+'Good evening. | مساء الخير.\n'+
+'Good night. | تصبح على خير.\n'+
+'Welcome. | أهلاً وسهلاً.\n'+
+'Please. | من فضلك.\n'+
+'Sorry. | آسف.\n'+
+'Output ONLY lines in that format. No markdown, no tables, no explanations.';
+try{
+let res=await fetch('https://text.pollinations.ai/'+
+encodeURIComponent(prompt));
+let text=await res.text();
+let clean=text.split('\n').map(function(line){
+return line.replace(/\*\*/g,'').replace(/^#+\s*/,'')
+.replace(/^\|/,'').replace(/\|$/,'').trim();
+}).filter(function(line){
+if(!line)return false;
+if(/^[-\s|]+$/.test(line)&&line!=='---')return false;
+if(line.indexOf('English phrase')>-1)return false;
+if(line.indexOf('English Title')>-1)return false;
+return line==='---'||line.indexOf('|')>-1;
+}).join('\n');
+scriptBox.value=clean;
+parseScript();
+aiScriptBtn.textContent='🧠 اكتب لي الدرس بالذكاء';
+}catch(e){
+aiScriptBtn.textContent='🧠 اكتب لي الدرس بالذكاء';
+alert('ما قدر يكتب، جرّب تاني');
+}
+};
   </script></body>
 </html>
