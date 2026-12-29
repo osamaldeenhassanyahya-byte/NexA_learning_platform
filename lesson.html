@@ -1046,5 +1046,21 @@ mkBtn('🎬 عاين الخاتمة','#db2777',function(){
 drawOutro();
 setTimeout(function(){drawSlide(slides[1]||slides[0],1)},3000);
 });
+           </script><script>
+// إصلاح القوالب: تملأ خانة النص الظاهرة وتأكد ليك
+document.querySelectorAll('button').forEach(function(b){
+let t=b.textContent;
+let key=Object.keys(templates).find(function(k){return t.includes(k.split(' ')[1])});
+if(key){
+b.onclick=function(){
+scriptBox.value=templates[key];
+parseScript();
+proText.value=templates[key].split('\n').slice(1)
+.map(function(s){return s.split('|')[0].trim()}).join(' ');
+alert('اتحمّل قالب: '+key+' ✅ انزل لخانة النص');
+proText.scrollIntoView({behavior:'smooth'});
+};
+}
+});
            </script></body>
 </html>
