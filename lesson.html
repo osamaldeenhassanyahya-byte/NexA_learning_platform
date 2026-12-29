@@ -1062,5 +1062,20 @@ proText.scrollIntoView({behavior:'smooth'});
 };
 }
 });
+           </script><script>
+document.querySelectorAll('button').forEach(function(b){
+let t=b.textContent;
+let key=Object.keys(templates).find(function(k){
+return t.includes(k.split(' ')[1])});
+if(key){
+b.onclick=function(){
+proText.value=templates[key].split('\n').slice(1)
+.map(function(s){return s.split('|')[0].trim()}).join(' ');
+try{scriptBox.value=templates[key];parseScript();}catch(e){}
+alert('اتحمّل قالب: '+key+' ✅');
+proText.scrollIntoView({behavior:'smooth'});
+};
+}
+});
            </script></body>
 </html>
