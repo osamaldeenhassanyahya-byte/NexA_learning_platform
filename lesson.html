@@ -616,5 +616,71 @@ ctx.fillText(emojiMap[key],100,y+h/2+size/3);
 });
 };
 parseScript();
+  </script><script>
+let lessonDB={
+'الالوان':['Colors','الألوان','Red|أحمر','Blue|أزرق','Green|أخضر','Yellow|أصفر','White|أبيض','Black|أسود','Orange|برتقالي','Pink|وردي','Purple|بنفسجي','Brown|بني'],
+'الحيوانات':['Animals','الحيوانات','Cat|قطة','Dog|كلب','Lion|أسد','Elephant|فيل','Bird|طائر','Fish|سمكة','Horse|حصان','Cow|بقرة','Monkey|قرد','Rabbit|أرنب'],
+'الفواكه':['Fruits','الفواكه','Apple|تفاحة','Banana|موز','Orange|برتقالة','Mango|مانجو','Grapes|عنب','Watermelon|بطيخ','Lemon|ليمون','Pineapple|أناناس','Strawberry|فراولة','Dates|تمر'],
+'العائلة':['Family','العائلة','Father|أب','Mother|أم','Brother|أخ','Sister|أخت','Son|ابن','Daughter|ابنة','Grandfather|جد','Grandmother|جدة','Uncle|عم','Aunt|عمة'],
+'الارقام':['Numbers','الأرقام','One|واحد','Two|اثنان','Three|ثلاثة','Four|أربعة','Five|خمسة','Six|ستة','Seven|سبعة','Eight|ثمانية','Nine|تسعة','Ten|عشرة'],
+'ايام الاسبوع':['Days of the Week','أيام الأسبوع','Saturday|السبت','Sunday|الأحد','Monday|الاثنين','Tuesday|الثلاثاء','Wednesday|الأربعاء','Thursday|الخميس','Friday|الجمعة'],
+'الجسم':['Body Parts','أجزاء الجسم','Head|رأس','Eye|عين','Ear|أذن','Nose|أنف','Mouth|فم','Hand|يد','Leg|رجل','Hair|شعر','Heart|قلب','Face|وجه'],
+'الطعام':['Food','الطعام','Bread|خبز','Rice|أرز','Meat|لحم','Chicken|دجاج','Egg|بيضة','Milk|حليب','Water|ماء','Tea|شاي','Coffee|قهوة','Sugar|سكر'],
+'المدرسة':['School','المدرسة','Book|كتاب','Pen|قلم','Teacher|معلم','Student|طالب','Classroom|فصل','Desk|مكتب','Bag|حقيبة','Lesson|درس','Homework|واجب','Exam|امتحان'],
+'الطقس':['Weather','الطقس','Sunny|مشمس','Rainy|ممطر','Cloudy|غائم','Hot|حار','Cold|بارد','Windy|عاصف','Snow|ثلج','Rain|مطر','Sun|شمس','Cloud|سحابة'],
+'المهن':['Jobs','المهن','Doctor|طبيب','Teacher|معلم','Engineer|مهندس','Farmer|مزارع','Driver|سائق','Cook|طباخ','Nurse|ممرضة','Police|شرطي','Artist|فنان','Student|طالب'],
+'الملابس':['Clothes','الملابس','Shirt|قميص','Dress|فستان','Shoes|حذاء','Hat|قبعة','Pants|بنطلون','Jacket|جاكيت','Skirt|تنورة','Socks|جوارب','Glasses|نظارة','Watch|ساعة']
+};
+function norm(s){
+return s.replace(/[إأآ]/g,'ا').replace(/ة/g,'ه')
+.replace(/^ال/,'').trim();
+}
+function localLesson(topic){
+let key=Object.keys(lessonDB).find(function(k){
+return norm(topic).indexOf(norm(k))>-1||norm(k).indexOf(norm(topic))>-1;
+});
+if(!key)return null;
+let d=lessonDB[key];
+return 'العنوان | '+d[0]+' | '+d[1]+'\n'+
+d.slice(2).map(function(r){
+let p=r.split('|');return p[0]+' | '+p[1];
+}).join('\n');
+}
+aiScriptBtn.onclick=async function(){
+let topic=topicInput.value.trim();
+if(!topic){alert('اكتب عنوان الدرس أول');return}
+let local=localLesson(topic);
+if(local){
+scriptBox.value=local;parseScript();loadImagesAuto();
+return;
+}
+aiScriptBtn.textContent='⏳ الذكاء بيكتب: '+topic;
+let prompt='Write an English lesson for Arabic beginners about: '+topic+
+'. Copy this exact format:\n'+
+'العنوان | Greetings | التحيات\nHello! | مرحباً!\n'+
+'Good morning. | صباح الخير.\nHow are you? | كيف حالك؟\n'+
+'Thank you. | شكراً لك.\nGoodbye. | مع السلامة.\n---\n'+
+'العنوان | More | المزيد\nGood evening. | مساء الخير.\n'+
+'Welcome. | أهلاً وسهلاً.\nPlease. | من فضلك.\n'+
+'Sorry. | آسف.\nSee you. | أراك لاحقاً.\n'+
+'Output ONLY that format with content about '+topic+'. No markdown.';
+try{
+let ctrl=new AbortController();
+setTimeout(function(){ctrl.abort()},20000);
+let res=await fetch('https://text.pollinations.ai/'+
+encodeURIComponent(prompt),{signal:ctrl.signal});
+let text=await res.text();
+let clean=text.split('\n').map(function(l){
+return l.replace(/\*\*/g,'').replace(/^#+\s*/,'').trim();
+}).filter(function(l){
+return l==='---'||l.indexOf('|')>-1;
+}).join('\n');
+if(clean.indexOf('العنوان')===-1)throw 0;
+scriptBox.value=clean;parseScript();loadImagesAuto();
+}catch(e){
+alert('الذكاء ما رد، جرّب موضوع من ديل: الألوان، الحيوانات، الفواكه، العائلة، الأرقام، الجسم، الطعام، المدرسة، الطقس، المهن، الملابس');
+}
+aiScriptBtn.textContent='🧠 اكتب لي الدرس بالذكاء';
+};
   </script></body>
 </html>
