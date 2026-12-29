@@ -412,5 +412,36 @@ await speak('شكراً لكم، نراكم في الدرس القادم','ar-EG
 rec.stop();
 };
 parseScript();
+  </script><script>
+let topicInput=document.createElement('input');
+topicInput.placeholder='✍️ موضوع الدرس، مثال: الألوان أو في المطار';
+topicInput.style.cssText='width:94%;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px;margin:10px 0';
+scriptBox.before(topicInput);
+let aiScriptBtn=document.createElement('button');
+aiScriptBtn.textContent='🧠 اكتب لي الدرس بالذكاء';
+aiScriptBtn.style.background='#7c3aed';
+topicInput.after(aiScriptBtn);
+
+aiScriptBtn.onclick=async function(){
+let topic=topicInput.value.trim();
+if(!topic){alert('اكتب موضوع الدرس أول');return}
+aiScriptBtn.textContent='⏳ الذكاء بيكتب الدرس...';
+let prompt='Write an English lesson for Arabic beginners about: '+topic+
+'. Output ONLY in this exact format, no extra text. '+
+'First line: العنوان | English Title | Arabic Title. '+
+'Then 5 lines: English phrase | Arabic translation. '+
+'Then a line with --- then second slide same format with 5 more lines.';
+try{
+let res=await fetch('https://text.pollinations.ai/'+
+encodeURIComponent(prompt));
+let text=await res.text();
+scriptBox.value=text.trim();
+parseScript();
+aiScriptBtn.textContent='🧠 اكتب لي الدرس بالذكاء';
+}catch(e){
+aiScriptBtn.textContent='🧠 اكتب لي الدرس بالذكاء';
+alert('ما قدر يكتب، جرّب تاني');
+}
+};
   </script></body>
 </html>
