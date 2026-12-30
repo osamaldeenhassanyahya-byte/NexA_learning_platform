@@ -1081,5 +1081,41 @@ proText.scrollIntoView({behavior:'smooth'});
 window.drawBeforeBigFace=function(){};
            </script><script>
 window.drawBeforeBigFace=function(s,idx){bigFaceDraw(s,idx)};
+           </script><script>
+(function(){
+var b=document.createElement('button');
+b.textContent='🎙️ توليد الصوت بالفصحى';
+b.style.cssText='position:fixed;bottom:16px;left:16px;z-index:9999;padding:14px 20px;font-size:17px;border-radius:14px;border:none;background:#0aa;color:#fff;cursor:pointer';
+document.body.appendChild(b);
+b.onclick=async function(){
+b.textContent='⏳ جاري التوليد...';
+try{
+var texts=[...document.querySelectorAll('textarea')].map(t=>t.value.trim()).filter(Boolean);
+if(!texts.length){alert('ما لقيت نص الشرائح');b.textContent='🎙️ توليد الصوت بالفصحى';return;}
+var chunks=[];
+texts.forEach(function(t){
+var parts=t.match(/[^.!؟\n]+[.!؟]?/g)||[t];
+parts.forEach(function(p){p=p.trim();while(p.length>180){chunks.push(p.slice(0,180));p=p.slice(180);}if(p)chunks.push(p);});
+});
+var blobs=[];
+for(var i=0;i<chunks.length;i++){
+var url='https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=ar&q='+encodeURIComponent(chunks[i]);
+var r=await fetch(url);
+if(!r.ok)throw new Error('TTS '+r.status);
+blobs.push(await r.blob());
+}
+var file=new File(blobs,'nexa-voice.mp3',{type:'audio/mpeg'});
+var inputs=[...document.querySelectorAll('input[type=file]')];
+var target=inputs.find(function(x){return (x.accept||'').includes('audio')})||inputs[inputs.length-1];
+var dt=new DataTransfer();dt.items.add(file);
+target.files=dt.files;
+target.dispatchEvent(new Event('change',{bubbles:true}));
+b.textContent='✅ الصوت جاهز، سجّل الفيديو';
+}catch(e){
+alert('حصل خطأ: '+e.message);
+b.textContent='🎙️ توليد الصوت بالفصحى';
+}
+};
+})();
            </script></body>
 </html>
