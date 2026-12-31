@@ -4306,4 +4306,26 @@ if(b.textContent.includes('المفتاح'))b.style.display='none';
 });
 },800);
 })();
+  </script><script>
+setInterval(function(){
+document.querySelectorAll('input,textarea').forEach(function(inp){
+var ph=(inp.placeholder||'').toLowerCase();
+if(ph.includes('english')||ph.includes('type')||ph.includes('اكتب')){
+var row=inp.parentElement;
+row.style.cssText+=';position:fixed!important;bottom:86px!important;left:12px!important;right:12px!important;z-index:99999!important;display:flex!important;align-items:center!important;gap:8px!important;background:#0d4a3a!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:999px!important;padding:6px 10px!important;box-shadow:0 4px 20px rgba(0,0,0,.4)!important';
+inp.style.cssText+=';flex:1!important;background:transparent!important;border:none!important;outline:none!important;color:#fff!important;font-size:16px!important;padding:10px 6px!important;min-width:0!important';
+inp.placeholder='اكتب رسالتك...';
+row.querySelectorAll('button').forEach(function(b){
+b.style.cssText+=';width:40px!important;height:40px!important;min-width:40px!important;border-radius:50%!important;padding:0!important;font-size:17px!important;flex:none!important';
+});
+}
+});
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.trim().includes('اسمع')){
+var bubble=b.parentElement;
+bubble.style.cssText+=';background:transparent!important;border:none!important;box-shadow:none!important;padding:6px 4px!important';
+b.style.cssText+=';background:transparent!important;border:none!important;font-size:13px!important;padding:2px 6px!important;height:auto!important;width:auto!important';
+}
+});
+},700);
   </script></html>
