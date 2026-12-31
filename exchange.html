@@ -4200,4 +4200,18 @@ b.style.cssText+=';width:auto!important;height:auto!important;min-height:0!impor
 }
 });
 },700);
+</script><script>
+setInterval(function(){
+document.querySelectorAll('input,textarea').forEach(function(inp){
+var ph=inp.placeholder||'';
+if(ph.includes('اكتب')||ph.toLowerCase().includes('type')||ph.toLowerCase().includes('message')){
+var el=inp;
+for(var i=0;i<3&&el.parentElement;i++){
+el=el.parentElement;
+if(el.textContent.includes('إرسال')||el.querySelector('button'))break;
+}
+el.style.cssText+=';position:relative!important;z-index:9997!important;margin-bottom:84px!important';
+}
+});
+},700);
 </script></html>
