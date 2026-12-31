@@ -4035,4 +4035,27 @@ i.style.cssText+=';width:18px!important;height:18px!important';
 });
 document.body.style.paddingTop='78px';
 },1000);
+</script><script>
+setInterval(function(){
+var labels=['الرئيسية','الشركاء','المحادثة','الغرف','بروفايلي','شركائي'];
+document.querySelectorAll('button').forEach(function(b){
+if(labels.some(function(l){return b.textContent.includes(l)})){
+b.style.cssText+=';width:46px!important;height:46px!important;min-width:46px!important;font-size:9px!important;color:#00332b!important';
+}
+if(/أدواتي|إنجليزي|فرنسي|عربي/.test(b.textContent)){
+b.style.cssText+=';position:static!important;width:auto!important;height:auto!important;padding:8px 14px!important;font-size:14px!important;margin:3px!important';
+if(b.parentElement)b.parentElement.style.cssText+=';display:flex!important;flex-wrap:wrap!important;gap:4px!important;justify-content:center!important';
+}
+});
+document.querySelectorAll('div,p,span,h1,h2,h3,h4').forEach(function(el){
+var n=el,bg='';
+while(n){bg=getComputedStyle(n).backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')break;n=n.parentElement;}
+var m=(bg||'').match(/\d+/g);
+if(m){
+var lum=(+m[0]*0.299+ +m[1]*0.587+ +m[2]*0.114);
+el.style.setProperty('color',lum>160?'#12332b':'#eafff5','important');
+}
+});
+document.body.style.paddingTop='66px';
+},1000);
 </script></html>
