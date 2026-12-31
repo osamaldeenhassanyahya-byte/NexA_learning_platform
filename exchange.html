@@ -4022,4 +4022,17 @@ document.body.style.paddingBottom='20px';
 moveNav();
 setInterval(moveNav,1500);
 })();
+</script><script>
+setInterval(function(){
+var labels=['الرئيسية','الشركاء','المحادثة','الغرف','بروفايلي','شركائي'];
+document.querySelectorAll('button').forEach(function(b){
+if(labels.some(function(l){return b.textContent.includes(l)})){
+b.style.cssText+=';width:54px!important;height:54px!important;min-width:54px!important;font-size:10px!important;padding:2px!important;line-height:1.1!important';
+b.querySelectorAll('svg,img').forEach(function(i){
+i.style.cssText+=';width:18px!important;height:18px!important';
+});
+}
+});
+document.body.style.paddingTop='78px';
+},1000);
 </script></html>
