@@ -3990,4 +3990,16 @@ if(/🔑|مفتاح/.test(b.textContent))b.style.display='none';
 });
 },1000);
 })();
+</script><script>
+setInterval(function(){
+document.querySelectorAll('div,p,span,h1,h2,h3,h4').forEach(function(el){
+var bg=getComputedStyle(el).backgroundColor;
+var m=bg.match(/\d+/g);
+if(m&&bg!=='rgba(0, 0, 0, 0)'){
+var lum=(+m[0]*0.299+ +m[1]*0.587+ +m[2]*0.114);
+el.style.setProperty('color',lum>160?'#12332b':'#eafff5','important');
+}
+});
+document.body.style.paddingBottom='130px';
+},800);
 </script></html>
