@@ -4214,4 +4214,56 @@ el.style.cssText+=';position:relative!important;z-index:9997!important;margin-bo
 }
 });
 },700);
+</script><script>
+(function(){
+var overlay=null,rec=null,active=false;
+function speak(text,done){
+var u=new SpeechSynthesisUtterance(text);
+u.lang='en-US';u.rate=0.95;
+u.onend=done;u.onerror=done;
+speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function listen(){
+if(!active)return;
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){setStatus('المتصفح ما بيدعم الصوت، جرّب Chrome');return;}
+rec=new SR();rec.lang='en-US';rec.interimResults=false;
+setStatus('🎧 بسمعك... اتكلم');
+rec.onresult=async function(e){
+var said=e.results[0][0].transcript;
+setStatus('قلت: '+said);
+try{
+var r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('You are NexA, a friendly English tutor. Reply in simple English, correct my mistake briefly if any, then ask a question. Keep it under 3 sentences. I said: '+said));
+var reply=await r.text();
+setStatus(reply);
+speak(reply,listen);
+}catch(err){speak('Sorry, say that again.',listen);}
+};
+rec.onerror=function(){if(active)setTimeout(listen,800);};
+rec.onend=function(){};
+try{rec.start();}catch(e){}
+}
+function setStatus(t){var s=document.getElementById('nexaCallStatus');if(s)s.textContent=t;}
+function openCall(){
+active=true;
+overlay=document.createElement('div');
+overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#04231c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center';
+overlay.innerHTML='<div id="nexaOrb" style="width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7dffd4,#00c896 60%,#007a5e);box-shadow:0 0 60px rgba(0,255,190,.45);animation:nexaPulse 1.6s ease-in-out infinite"></div><div id="nexaCallStatus" style="color:#eafff6;font-size:18px;line-height:1.7;max-width:90%"></div><button id="nexaEndCall" style="width:64px;height:64px;border-radius:50%;border:none;background:#e53935;color:#fff;font-size:26px">📞</button><style>@keyframes nexaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}</style>';
+document.body.appendChild(overlay);
+document.getElementById('nexaEndCall').onclick=function(){
+active=false;speechSynthesis.cancel();
+if(rec)try{rec.stop();}catch(e){}
+overlay.remove();
+};
+speak('Hello! I am NexA. What is your name?',listen);
+}
+setInterval(function(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.includes('مكالمة')&&!b.dataset.nexaCall){
+b.dataset.nexaCall='1';
+b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();openCall();},true);
+}
+});
+},700);
+})();
 </script></html>
