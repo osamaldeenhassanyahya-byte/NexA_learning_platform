@@ -4134,4 +4134,20 @@ if(b.textContent.includes('المفتاح'))b.style.display='none';
 });
 },1000);
 })();
+</script><script>
+setInterval(function(){
+var home=[...document.querySelectorAll('button')].find(function(b){return b.textContent.includes('الرئيسية')});
+if(!home)return;
+var el=home;
+while(el.parentElement){
+var p=el.parentElement,t=p.textContent;
+if(t.includes('المحادثة')&&t.includes('بروفايلي')&&!t.includes('كلمة اليوم'))el=p;else break;
+}
+el.style.cssText+=';position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;z-index:9998!important;display:flex!important;gap:0!important;overflow:hidden!important;padding:4px 2px 8px!important;background:rgba(0,35,28,.97)!important;border-top:1px solid rgba(255,255,255,.15)!important';
+el.querySelectorAll('button').forEach(function(b){
+b.style.cssText+=';flex:1 1 0!important;width:auto!important;min-width:0!important;height:52px!important;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;font-size:10px!important;color:#d8fff0!important;padding:2px 0!important;line-height:1.2!important;white-space:nowrap!important';
+});
+document.body.style.paddingTop='10px';
+document.body.style.paddingBottom='76px';
+},700);
 </script></html>
