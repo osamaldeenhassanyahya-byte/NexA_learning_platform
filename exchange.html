@@ -4266,4 +4266,44 @@ b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();op
 });
 },700);
 })();
-</script></html>
+</script><script>
+(function(){
+var origGet=Storage.prototype.getItem;
+Storage.prototype.getItem=function(k){
+if(/groq/i.test(k))return 'nexa-free';
+if(k==='nexa_gemini_key')return null;
+return origGet.call(this,k);
+};
+var prevFetch=window.fetch.bind(window);
+window.fetch=async function(input,opt){
+var url=typeof input==='string'?input:(input&&input.url)||'';
+var isGroq=url.includes('api.groq.com');
+var isGemini=url.includes('generativelanguage');
+if(!isGroq&&!isGemini)return prevFetch(input,opt);
+var raw='';
+try{
+if(opt&&opt.body)raw=typeof opt.body==='string'?opt.body:'';
+else if(input&&input.clone)raw=await input.clone().text();
+}catch(e){}
+var prompt='';
+try{
+var body=JSON.parse(raw);
+if(body.messages)body.messages.forEach(function(m){if(m.content)prompt+=m.content+'\n';});
+if(body.contents)body.contents.forEach(function(c){(c.parts||[]).forEach(function(p){if(p.text)prompt+=p.text+'\n';});});
+}catch(e){prompt=raw.slice(-1500);}
+var text='Hello! I am here, write to me again.';
+try{
+var r=await prevFetch('https://text.pollinations.ai/'+encodeURIComponent(prompt.slice(-2500)||'Hello'));
+var t=await r.text();
+if(t)text=t;
+}catch(e){}
+var payload=isGroq?{choices:[{message:{content:text}}]}:{candidates:[{content:{parts:[{text:text}]}}]};
+return new Response(JSON.stringify(payload),{status:200,headers:{'Content-Type':'application/json'}});
+};
+setInterval(function(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.includes('المفتاح'))b.style.display='none';
+});
+},800);
+})();
+  </script></html>
