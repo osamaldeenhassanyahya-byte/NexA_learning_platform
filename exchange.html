@@ -4178,4 +4178,26 @@ return new Response(JSON.stringify({candidates:[{content:{parts:[{text:'Hello! I
 }
 };
 })();
+</script><script>
+setInterval(function(){
+var main=['الرئيسية','الشركاء','المحادثة','الغرف','بروفايلي'];
+var home=[...document.querySelectorAll('button')].find(function(b){return b.textContent.includes('الرئيسية')});
+if(home){
+var el=home;
+while(el.parentElement){
+var p=el.parentElement,t=p.textContent;
+if(t.includes('المحادثة')&&t.includes('بروفايلي')&&!t.includes('كلمة اليوم'))el=p;else break;
+}
+el.querySelectorAll('button').forEach(function(b){
+var keep=main.some(function(m){return b.textContent.trim().endsWith(m)||b.textContent.includes(m)});
+if(b.textContent.includes('شركائي'))keep=false;
+b.style.setProperty('display',keep?'block':'none','important');
+});
+}
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.includes('أدواتي')||b.textContent.includes('حالات')){
+b.style.cssText+=';width:auto!important;height:auto!important;min-height:0!important;border-radius:999px!important;padding:10px 18px!important;font-size:14px!important';
+}
+});
+},700);
 </script></html>
