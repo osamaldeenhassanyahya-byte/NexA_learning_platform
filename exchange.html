@@ -4120,4 +4120,18 @@ return new Response(JSON.stringify({candidates:[{content:{parts:[{text:'Hello! I
 return origFetch.apply(this,arguments);
 };
 })();
+</script><script>
+(function(){
+var origGet=Storage.prototype.getItem;
+Storage.prototype.getItem=function(k){
+if(k==='nexa_gemini_key')return null;
+return origGet.call(this,k);
+};
+try{localStorage.removeItem('nexa_gemini_key');}catch(e){}
+setInterval(function(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.includes('المفتاح'))b.style.display='none';
+});
+},1000);
+})();
 </script></html>
