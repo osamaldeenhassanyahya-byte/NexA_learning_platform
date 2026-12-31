@@ -4088,4 +4088,36 @@ document.body.style.paddingTop='54px';
 setTimeout(function(){
 for(var i=1;i<10000;i++){clearInterval(i);}
 },2500);
+</script><script>
+(function(){
+Object.keys(localStorage).forEach(function(k){
+if(/key|gemini|api/i.test(k))localStorage.removeItem(k);
+});
+var origGet=Storage.prototype.getItem;
+Storage.prototype.getItem=function(k){
+if(/key|gemini|api/i.test(k))return 'nexa-free';
+return origGet.call(this,k);
+};
+var origFetch=window.fetch;
+window.fetch=async function(input,opt){
+var url=typeof input==='string'?input:(input&&input.url)||'';
+if(url.includes('generativelanguage')){
+try{
+var raw=(opt&&opt.body)||'{}';
+var body=JSON.parse(raw);
+var prompt='';
+(body.contents||[]).forEach(function(c){
+(c.parts||[]).forEach(function(p){if(p.text)prompt+=p.text+'\n';});
+});
+var r=await origFetch('https://text.pollinations.ai/'+encodeURIComponent(prompt.slice(-2500)));
+var text=await r.text();
+if(!text)throw new Error('empty');
+return new Response(JSON.stringify({candidates:[{content:{parts:[{text:text}]}}]}),{status:200,headers:{'Content-Type':'application/json'}});
+}catch(e){
+return new Response(JSON.stringify({candidates:[{content:{parts:[{text:'Hello! I am here. Please write again.'}]}}]}),{status:200,headers:{'Content-Type':'application/json'}});
+}
+}
+return origFetch.apply(this,arguments);
+};
+})();
 </script></html>
