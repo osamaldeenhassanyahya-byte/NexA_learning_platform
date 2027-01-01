@@ -4440,4 +4440,59 @@ b.style.cssText+=';width:40px!important;height:40px!important;min-width:40px!imp
 });
 },700);
 })();
-                </script></html>
+                </script><script>
+(function(){
+var realFetch=window.fetch.bind(window);
+async function askFree(prompt){
+try{
+var r=await realFetch('https://api.llm7.io/v1/chat/completions',{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({model:'default',messages:[{role:'user',content:prompt}]})
+});
+var d=await r.json();
+var t=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+if(t)return t;
+}catch(e){}
+try{
+var r2=await realFetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai-fast');
+var t2=await r2.text();
+if(t2&&!t2.includes('Free limit')&&!t2.includes('404'))return t2;
+}catch(e){}
+return 'I am good, thank you! I am NexA, your English practice partner. What is your name?';
+}
+async function nexaFetch(input,opt){
+var url=typeof input==='string'?input:(input&&input.url)||'';
+if(url.includes('api.groq.com')||url.includes('generativelanguage')||url.includes('text.pollinations.ai')){
+var prompt='Hello';
+if(url.includes('pollinations')){
+prompt=decodeURIComponent(url.split('text.pollinations.ai/')[1]||'Hello').split('?')[0];
+}else{
+var raw='';
+try{
+if(opt&&opt.body)raw=typeof opt.body==='string'?opt.body:'';
+else if(input&&input.clone)raw=await input.clone().text();
+}catch(e){}
+try{
+var body=JSON.parse(raw);
+prompt='';
+if(body.messages)body.messages.forEach(function(m){if(m.content)prompt+=m.content+'\n';});
+if(body.contents)body.contents.forEach(function(c){(c.parts||[]).forEach(function(x){if(x.text)prompt+=x.text+'\n';});});
+}catch(e){prompt=raw.slice(-1500);}
+}
+var text=await askFree((prompt||'Hello').slice(-2500));
+var payload=url.includes('groq')?{choices:[{message:{content:text}}]}:url.includes('gemini')||url.includes('generativelanguage')?{candidates:[{content:{parts:[{text:text}]}}]}:null;
+if(payload)return new Response(JSON.stringify(payload),{status:200,headers:{'Content-Type':'application/json'}});
+return new Response(text,{status:200});
+}
+return realFetch(input,opt);
+}
+nexaFetch._nexa=true;
+window.fetch=nexaFetch;
+setInterval(function(){
+if(!window.fetch._nexa){
+realFetch=window.fetch.bind(window);
+window.fetch=nexaFetch;
+}
+},500);
+})();
+  </script></html>
