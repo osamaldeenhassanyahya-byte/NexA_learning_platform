@@ -4514,4 +4514,52 @@ b.style.cssText+=';width:42px!important;height:42px!important;min-width:42px!imp
 });
 inp.style.order='1';
 },700);
+  </script><script>
+(function(){
+function originalInput(){
+return [...document.querySelectorAll('input,textarea')].find(function(i){
+var ph=(i.placeholder||'').toLowerCase();
+return ph.includes('english')||ph.includes('type');
+});
+}
+setInterval(function(){
+var title=[...document.querySelectorAll('*')].some(function(e){
+return e.children.length===0&&e.textContent.includes('محادثة تدريبية')&&e.offsetParent!==null;
+});
+var bar=document.getElementById('nexaChatBar');
+if(!title){if(bar)bar.remove();return;}
+if(bar)return;
+bar=document.createElement('div');
+bar.id='nexaChatBar';
+bar.style.cssText='position:fixed;bottom:92px;left:12px;right:12px;z-index:99999;display:flex;align-items:center;gap:6px;background:#0d4a3a;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 8px;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+bar.innerHTML='<input id="nexaChatInput" placeholder="اكتب رسالتك..." style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-size:16px;padding:10px 8px"><button id="nexaMicBtn" style="width:42px;height:42px;min-width:42px;border-radius:50%;border:none;background:transparent;font-size:19px">🎤</button><button id="nexaSendBtn" style="width:42px;height:42px;min-width:42px;border-radius:50%;border:none;background:#00e5a0;color:#04231c;font-size:19px;font-weight:bold">↑</button>';
+document.body.appendChild(bar);
+var myInput=document.getElementById('nexaChatInput');
+function send(){
+var text=myInput.value.trim();
+if(!text)return;
+var orig=originalInput();
+if(!orig)return;
+orig.value=text;
+orig.dispatchEvent(new Event('input',{bubbles:true}));
+orig.dispatchEvent(new Event('change',{bubbles:true}));
+var row=orig.parentElement;
+var btn=row.querySelector('button')||[...document.querySelectorAll('button')].find(function(b){return b.textContent.includes('إرسال');});
+myInput.value='';
+if(btn)btn.click();
+else orig.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+}
+document.getElementById('nexaSendBtn').onclick=send;
+myInput.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+document.getElementById('nexaMicBtn').onclick=function(){
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert('جرّب Chrome للمايك');return;}
+var rec=new SR();rec.lang='en-US';
+myInput.placeholder='🎧 بسمعك...';
+rec.onresult=function(e){myInput.value=e.results[0][0].transcript;myInput.placeholder='اكتب رسالتك...';};
+rec.onerror=function(){myInput.placeholder='اكتب رسالتك...';};
+rec.start();
+};
+},700);
+})();
   </script></html>
