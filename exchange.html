@@ -4495,4 +4495,23 @@ window.fetch=nexaFetch;
 }
 },500);
 })();
+  </script><script>
+setInterval(function(){
+var inp=[...document.querySelectorAll('input,textarea')].find(function(i){
+var ph=(i.placeholder||'');
+return ph.includes('اكتب')||ph.toLowerCase().includes('english');
+});
+if(!inp)return;
+var row=inp.parentElement;
+document.querySelectorAll('button').forEach(function(b){
+if((b.textContent.includes('صوتية')||b.textContent.includes('🎤'))&&!row.contains(b)){
+b.textContent='🎤';
+row.insertBefore(b,row.querySelector('button'));
+}
+});
+row.querySelectorAll('button').forEach(function(b){
+b.style.cssText+=';width:42px!important;height:42px!important;min-width:42px!important;border-radius:50%!important;padding:0!important;flex:none!important;font-size:18px!important';
+});
+inp.style.order='1';
+},700);
   </script></html>
