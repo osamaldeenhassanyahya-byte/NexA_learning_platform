@@ -4373,4 +4373,71 @@ return new Response(JSON.stringify(payload),{status:200,headers:{'Content-Type':
 return prevFetch(input,opt);
 };
 })();
-  </script></html>
+  </script><script>
+(function(){
+var origGet=Storage.prototype.getItem;
+Storage.prototype.getItem=function(k){
+if(/groq/i.test(k))return 'nexa-free';
+if(/gemini/i.test(k))return 'nexa-free';
+return origGet.call(this,k);
+};
+var prevFetch=window.fetch.bind(window);
+async function askFree(prompt){
+try{
+var r=await prevFetch('https://api.llm7.io/v1/chat/completions',{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({model:'default',messages:[{role:'user',content:prompt}]})
+});
+var d=await r.json();
+var t=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+if(t)return t;
+}catch(e){}
+try{
+var r2=await prevFetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai-fast');
+var t2=await r2.text();
+if(t2&&!t2.includes('Free limit'))return t2;
+}catch(e){}
+return 'Good! Tell me more about that.';
+}
+window.fetch=async function(input,opt){
+var url=typeof input==='string'?input:(input&&input.url)||'';
+if(url.includes('text.pollinations.ai')){
+var p=decodeURIComponent(url.split('text.pollinations.ai/')[1]||'Hello').split('?')[0];
+return new Response(await askFree(p),{status:200});
+}
+if(url.includes('api.groq.com')||url.includes('generativelanguage')){
+var raw='';
+try{
+if(opt&&opt.body)raw=typeof opt.body==='string'?opt.body:'';
+else if(input&&input.clone)raw=await input.clone().text();
+}catch(e){}
+var prompt='';
+try{
+var body=JSON.parse(raw);
+if(body.messages)body.messages.forEach(function(m){if(m.content)prompt+=m.content+'\n';});
+if(body.contents)body.contents.forEach(function(c){(c.parts||[]).forEach(function(x){if(x.text)prompt+=x.text+'\n';});});
+}catch(e){prompt=raw.slice(-1500);}
+var text=await askFree(prompt.slice(-2500)||'Hello');
+var payload=url.includes('groq')?{choices:[{message:{content:text}}]}:{candidates:[{content:{parts:[{text:text}]}}]};
+return new Response(JSON.stringify(payload),{status:200,headers:{'Content-Type':'application/json'}});
+}
+return prevFetch(input,opt);
+};
+setInterval(function(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.includes('المفتاح'))b.style.setProperty('display','none','important');
+});
+document.querySelectorAll('input,textarea').forEach(function(inp){
+var ph=(inp.placeholder||'').toLowerCase();
+if(ph.includes('english')||ph.includes('type')||ph.includes('اكتب')){
+var row=inp.parentElement;
+row.style.cssText+=';position:fixed!important;bottom:86px!important;left:12px!important;right:12px!important;z-index:99999!important;display:flex!important;align-items:center!important;gap:8px!important;background:#0d4a3a!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:999px!important;padding:6px 10px!important';
+inp.style.cssText+=';flex:1!important;background:transparent!important;border:none!important;outline:none!important;color:#fff!important;font-size:16px!important;padding:10px 6px!important;min-width:0!important';
+row.querySelectorAll('button').forEach(function(b){
+b.style.cssText+=';width:40px!important;height:40px!important;min-width:40px!important;border-radius:50%!important;padding:0!important;flex:none!important';
+});
+}
+});
+},700);
+})();
+                </script></html>
