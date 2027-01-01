@@ -4328,4 +4328,49 @@ b.style.cssText+=';background:transparent!important;border:none!important;font-s
 }
 });
 },700);
+  </script><script>
+(function(){
+var prevFetch=window.fetch.bind(window);
+async function askFree(prompt){
+try{
+var r=await prevFetch('https://api.llm7.io/v1/chat/completions',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({model:'default',messages:[{role:'user',content:prompt}]})
+});
+var d=await r.json();
+var t=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+if(t)return t;
+}catch(e){}
+var r2=await prevFetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai-fast');
+var t2=await r2.text();
+if(t2&&!t2.includes('Free limit'))return t2;
+return 'Good! Tell me more about that.';
+}
+window.fetch=async function(input,opt){
+var url=typeof input==='string'?input:(input&&input.url)||'';
+if(url.includes('text.pollinations.ai')){
+var prompt=decodeURIComponent(url.split('text.pollinations.ai/')[1]||'Hello').split('?')[0];
+var text=await askFree(prompt);
+return new Response(text,{status:200,headers:{'Content-Type':'text/plain'}});
+}
+if(url.includes('api.groq.com')||url.includes('generativelanguage')){
+var raw='';
+try{
+if(opt&&opt.body)raw=typeof opt.body==='string'?opt.body:'';
+else if(input&&input.clone)raw=await input.clone().text();
+}catch(e){}
+var prompt2='';
+try{
+var body=JSON.parse(raw);
+if(body.messages)body.messages.forEach(function(m){if(m.content)prompt2+=m.content+'\n';});
+if(body.contents)body.contents.forEach(function(c){(c.parts||[]).forEach(function(p){if(p.text)prompt2+=p.text+'\n';});});
+}catch(e){prompt2=raw.slice(-1500);}
+var text2=await askFree(prompt2.slice(-2500)||'Hello');
+var payload=url.includes('groq')?{choices:[{message:{content:text2}}]}:{candidates:[{content:{parts:[{text:text2}]}}]};
+return new Response(JSON.stringify(payload),{status:200,headers:{'Content-Type':'application/json'}});
+}
+return prevFetch(input,opt);
+};
+})();
   </script></html>
